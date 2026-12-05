@@ -152,7 +152,7 @@ TeachTMHM:
 
 	ld c, HAPPINESS_LEARNMOVE
 	callfar ChangeHappiness
-	call ConsumeTM
+	; TMs are reusable like HMs: the item is no longer consumed
 	jr .learned_move
 
 .nope
