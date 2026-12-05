@@ -184,7 +184,7 @@ MartGoldenrod2F2:
 	db -1 ; end
 
 MartGoldenrod3F:
-	db 7 ; # items
+	db 24 ; # items
 	db X_SPEED
 	db X_SPECIAL
 	db X_DEFEND
@@ -192,6 +192,23 @@ MartGoldenrod3F:
 	db DIRE_HIT
 	db GUARD_SPEC
 	db X_ACCURACY
+	db BERRY
+	db GOLD_BERRY
+	db PSNCUREBERRY
+	db PRZCUREBERRY
+	db BURNT_BERRY
+	db ICE_BERRY
+	db MINT_BERRY
+	db BITTER_BERRY
+	db MYSTERYBERRY
+	db MIRACLEBERRY
+	db RED_APRICORN
+	db BLU_APRICORN
+	db YLW_APRICORN
+	db GRN_APRICORN
+	db WHT_APRICORN
+	db BLK_APRICORN
+	db PNK_APRICORN
 	db -1 ; end
 
 MartGoldenrod4F:
