@@ -479,6 +479,40 @@ CheckDirection:
 	db FACE_LEFT
 	db FACE_RIGHT
 
+CheckWalkIntoWaterOW::
+; Holding the D-pad into water starts Surf, into a whirlpool clears it,
+; and up into a waterfall climbs it. Badges are still required, but no
+; Pokémon with the move. Return carry if a script was started.
+	ld a, [wPlayerDirection]
+	and %00001100
+	rrca
+	rrca
+	ld e, a
+	ld d, 0
+	ld hl, .FacingButtons
+	add hl, de
+	ldh a, [hJoypadDown]
+	and [hl]
+	ret z ; not pushing in the facing direction
+
+	call GetFacingTileCoord
+	ld [wFacingTileID], a
+	call CheckWhirlpoolTile
+	jr nz, .not_whirlpool
+	jp TryWhirlpoolWalkOW
+
+.not_whirlpool
+	ld a, [wFacingTileID]
+	call CheckWaterfallTile
+	jr nz, .not_waterfall
+	jp TryWaterfallWalkOW
+
+.not_waterfall
+	jp TrySurfOW
+
+.FacingButtons:
+	db D_DOWN, D_UP, D_LEFT, D_RIGHT
+
 TrySurfOW::
 ; Checking a tile in the overworld.
 ; Return carry if fail is allowed.
@@ -504,20 +538,16 @@ TrySurfOW::
 	call CheckEngineFlag
 	jr c, .quit
 
-	ld d, SURF
-	call CheckPartyMove
-	jr c, .quit
-
 	ld hl, wBikeFlags
 	bit BIKEFLAGS_ALWAYS_ON_BIKE_F, [hl]
 	jr nz, .quit
 
-	call GetSurfType
+; No Pokémon with Surf needed, and no prompt: start surfing right away.
+	ld a, PLAYER_SURF
 	ld [wSurfingPlayerState], a
-	call GetPartyNickname
 
-	ld a, BANK(AskSurfScript)
-	ld hl, AskSurfScript
+	ld a, BANK(AutoSurfScript)
+	ld hl, AutoSurfScript
 	call CallScript
 
 	scf
@@ -527,17 +557,13 @@ TrySurfOW::
 	xor a
 	ret
 
-AskSurfScript:
-	opentext
-	writetext AskSurfText
-	yesorno
-	iftrue UsedSurfScript
-	closetext
+AutoSurfScript:
+	readmem wSurfingPlayerState
+	writevar VAR_MOVEMENT
+	special UpdatePlayerSprite
+	special PlayMapMusic
+	special SurfStartStep
 	end
-
-AskSurfText:
-	text_far _AskSurfText
-	text_end
 
 FlyFunction:
 	call FieldMoveJumptableReset
@@ -704,24 +730,33 @@ Script_UsedWaterfall:
 	text_far _UseWaterfallText
 	text_end
 
-TryWaterfallOW::
-	ld d, WATERFALL
-	call CheckPartyMove
-	jr c, .failed
+CanWaterfallOW:
+; Return carry unless the player has the Rising Badge and faces up a waterfall.
+; No Pokémon with Waterfall is needed.
 	ld de, ENGINE_RISINGBADGE
 	call CheckEngineFlag
-	jr c, .failed
-	call CheckMapCanWaterfall
-	jr c, .failed
-	ld a, BANK(Script_AskWaterfall)
-	ld hl, Script_AskWaterfall
+	ret c
+	jp CheckMapCanWaterfall
+
+TryWaterfallWalkOW::
+; Walking up into a waterfall climbs it; otherwise nothing happens.
+	call CanWaterfallOW
+	jr nc, StartAutoWaterfall
+	xor a
+	ret
+
+TryWaterfallOW::
+	call CanWaterfallOW
+	jr nc, StartAutoWaterfall
+	ld a, BANK(Script_CantDoWaterfall)
+	ld hl, Script_CantDoWaterfall
 	call CallScript
 	scf
 	ret
 
-.failed
-	ld a, BANK(Script_CantDoWaterfall)
-	ld hl, Script_CantDoWaterfall
+StartAutoWaterfall:
+	ld a, BANK(Script_AutoWaterfall)
+	ld hl, Script_AutoWaterfall
 	call CallScript
 	scf
 	ret
@@ -733,17 +768,13 @@ Script_CantDoWaterfall:
 	text_far _HugeWaterfallText
 	text_end
 
-Script_AskWaterfall:
-	opentext
-	writetext .AskWaterfallText
-	yesorno
-	iftrue Script_UsedWaterfall
-	closetext
+Script_AutoWaterfall:
+	playsound SFX_BUBBLEBEAM
+.loop
+	applymovement PLAYER, Script_UsedWaterfall.WaterfallStep
+	callasm Script_UsedWaterfall.CheckContinueWaterfall
+	iffalse .loop
 	end
-
-.AskWaterfallText:
-	text_far _AskWaterfallText
-	text_end
 
 EscapeRopeFunction:
 	call FieldMoveJumptableReset
@@ -1190,24 +1221,33 @@ DisappearWhirlpool:
 	call GetMovementPermissions
 	ret
 
-TryWhirlpoolOW::
-	ld d, WHIRLPOOL
-	call CheckPartyMove
-	jr c, .failed
+CanWhirlpoolOW:
+; Return carry unless the player has the Glacier Badge and faces a whirlpool.
+; No Pokémon with Whirlpool is needed.
 	ld de, ENGINE_GLACIERBADGE
 	call CheckEngineFlag
-	jr c, .failed
-	call TryWhirlpoolMenu
-	jr c, .failed
-	ld a, BANK(Script_AskWhirlpoolOW)
-	ld hl, Script_AskWhirlpoolOW
+	ret c
+	jp TryWhirlpoolMenu
+
+TryWhirlpoolWalkOW::
+; Walking into a whirlpool clears it; otherwise nothing happens.
+	call CanWhirlpoolOW
+	jr nc, StartAutoWhirlpool
+	xor a
+	ret
+
+TryWhirlpoolOW::
+	call CanWhirlpoolOW
+	jr nc, StartAutoWhirlpool
+	ld a, BANK(Script_MightyWhirlpool)
+	ld hl, Script_MightyWhirlpool
 	call CallScript
 	scf
 	ret
 
-.failed
-	ld a, BANK(Script_MightyWhirlpool)
-	ld hl, Script_MightyWhirlpool
+StartAutoWhirlpool:
+	ld a, BANK(Script_AutoWhirlpool)
+	ld hl, Script_AutoWhirlpool
 	call CallScript
 	scf
 	ret
@@ -1219,17 +1259,10 @@ Script_MightyWhirlpool:
 	text_far _MayPassWhirlpoolText
 	text_end
 
-Script_AskWhirlpoolOW:
-	opentext
-	writetext AskWhirlpoolText
-	yesorno
-	iftrue Script_UsedWhirlpool
-	closetext
+Script_AutoWhirlpool:
+	reloadmappart
+	callasm DisappearWhirlpool
 	end
-
-AskWhirlpoolText:
-	text_far _AskWhirlpoolText
-	text_end
 
 HeadbuttFunction:
 	call TryHeadbuttFromMenu

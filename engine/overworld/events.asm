@@ -503,6 +503,9 @@ OWPlayerInput:
 	farcall CheckStandingOnIce
 	jr c, .NoAction
 
+	farcall CheckWalkIntoWaterOW
+	jr c, .Action
+
 	call CheckAPressOW
 	jr c, .Action
 
