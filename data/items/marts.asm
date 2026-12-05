@@ -43,24 +43,26 @@ Marts:
 	assert_table_length NUM_MARTS
 
 MartCherrygrove:
-	db 4 ; # items
+	db 5 ; # items
 	db POTION
 	db ANTIDOTE
 	db PARLYZ_HEAL
 	db AWAKENING
+	db LUCKY_EGG
 	db -1 ; end
 
 MartCherrygroveDex:
-	db 5 ; # items
+	db 6 ; # items
 	db POKE_BALL
 	db POTION
 	db ANTIDOTE
 	db PARLYZ_HEAL
 	db AWAKENING
+	db LUCKY_EGG
 	db -1 ; end
 
 MartViolet:
-	db 8 ; # items
+	db 9 ; # items
 	db POKE_BALL
 	db POTION
 	db REPEL
@@ -69,10 +71,11 @@ MartViolet:
 	db PARLYZ_HEAL
 	db AWAKENING
 	db FLOWER_MAIL
+	db LUCKY_EGG
 	db -1 ; end
 
 MartAzalea:
-	db 9 ; # items
+	db 10 ; # items
 	db POKE_BALL
 	db POTION
 	db SUPER_POTION
@@ -82,6 +85,7 @@ MartAzalea:
 	db PARLYZ_HEAL
 	db AWAKENING
 	db CHARCOAL
+	db LUCKY_EGG
 	db -1 ; end
 
 MartCianwood:
@@ -112,16 +116,17 @@ MartGoldenrod2F1:
 	db -1 ; end
 
 MartGoldenrod2F2:
-	db 9 ; # items
+	db 10 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ESCAPE_ROPE
-    db REPEL
+	db REPEL
 	db SUPER_REPEL
 	db REVIVE
 	db FULL_HEAL
 	db POKE_DOLL
 	db FLOWER_MAIL
+	db LUCKY_EGG
 	db -1 ; end
 
 MartGoldenrod3F:
@@ -177,7 +182,7 @@ MartGoldenrod5F4:
 	db -1 ; end
 
 MartOlivine:
-	db 10 ; # items
+	db 11 ; # items
 	db GREAT_BALL
 	db SUPER_POTION
 	db HYPER_POTION
@@ -188,10 +193,11 @@ MartOlivine:
 	db ICE_HEAL
 	db SUPER_REPEL
 	db SURF_MAIL
+	db LUCKY_EGG
 	db -1 ; end
 
 MartEcruteak:
-	db 11 ; # items
+	db 12 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db POTION
@@ -203,20 +209,22 @@ MartEcruteak:
 	db BURN_HEAL
 	db ICE_HEAL
 	db REVIVE
+	db LUCKY_EGG
 	db -1 ; end
 
 MartMahogany1:
-	db 6 ; # items
+	db 7 ; # items
 	db TM_FRUSTRATION
 	db TM_ROAR
 	db TINYMUSHROOM
 	db SLOWPOKETAIL
 	db POKE_BALL
 	db POTION
+	db LUCKY_EGG
 	db -1 ; end
 
 MartMahogany2:
-	db 12 ; # items
+	db 13 ; # items
 	db RAGECANDYBAR
 	db METAL_COAT
 	db UP_GRADE
@@ -229,10 +237,11 @@ MartMahogany2:
 	db TM_DETECT
 	db TM_FRUSTRATION
 	db TM_ROAR
+	db LUCKY_EGG
 	db -1 ; end
 
 MartBlackthorn:
-	db 10 ; # items
+	db 11 ; # items
 	db ULTRA_BALL
 	db HYPER_POTION
 	db MAX_REPEL
@@ -243,10 +252,11 @@ MartBlackthorn:
 	db TM_PSYCH_UP
 	db TM_RAIN_DANCE
 	db TM_SUNNY_DAY
+	db LUCKY_EGG
 	db -1 ; end
 
 MartViridian:
-	db 9 ; # items
+	db 10 ; # items
 	db ULTRA_BALL
 	db HYPER_POTION
 	db FULL_HEAL
@@ -256,10 +266,11 @@ MartViridian:
 	db AWAKENING
 	db BURN_HEAL
 	db FLOWER_MAIL
+	db LUCKY_EGG
 	db -1 ; end
 
 MartPewter:
-	db 7 ; # items
+	db 8 ; # items
 	db GREAT_BALL
 	db SUPER_POTION
 	db SUPER_REPEL
@@ -267,10 +278,11 @@ MartPewter:
 	db PARLYZ_HEAL
 	db AWAKENING
 	db BURN_HEAL
+	db LUCKY_EGG
 	db -1 ; end
 
 MartCerulean:
-	db 9 ; # items
+	db 10 ; # items
 	db GREAT_BALL
 	db ULTRA_BALL
 	db SUPER_POTION
@@ -280,10 +292,11 @@ MartCerulean:
 	db X_ATTACK
 	db DIRE_HIT
 	db SURF_MAIL
+	db LUCKY_EGG
 	db -1 ; end
 
 MartLavender:
-	db 8 ; # items
+	db 9 ; # items
 	db GREAT_BALL
 	db POTION
 	db SUPER_POTION
@@ -292,10 +305,11 @@ MartLavender:
 	db PARLYZ_HEAL
 	db AWAKENING
 	db BURN_HEAL
+	db LUCKY_EGG
 	db -1 ; end
 
 MartVermilion:
-	db 8 ; # items
+	db 9 ; # items
 	db ULTRA_BALL
 	db SUPER_POTION
 	db HYPER_POTION
@@ -304,6 +318,7 @@ MartVermilion:
 	db AWAKENING
 	db BURN_HEAL
 	db LITEBLUEMAIL
+	db LUCKY_EGG
 	db -1 ; end
 
 MartCeladon2F1:
@@ -318,7 +333,7 @@ MartCeladon2F1:
 	db -1 ; end
 
 MartCeladon2F2:
-	db 10 ; # items
+	db 11 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
@@ -329,6 +344,7 @@ MartCeladon2F2:
 	db ICE_HEAL
 	db AWAKENING
 	db PARLYZ_HEAL
+	db LUCKY_EGG
 	db -1 ; end
 
 MartCeladon3F:
@@ -411,7 +427,7 @@ MartCeladon5F2_2:
 	db -1 ; end
 
 MartFuchsia:
-	db 7 ; # items
+	db 8 ; # items
 	db GREAT_BALL
 	db ULTRA_BALL
 	db SUPER_POTION
@@ -419,10 +435,11 @@ MartFuchsia:
 	db FULL_HEAL
 	db MAX_REPEL
 	db FLOWER_MAIL
+	db LUCKY_EGG
 	db -1 ; end
 
 MartSaffron:
-	db 8 ; # items
+	db 9 ; # items
 	db GREAT_BALL
 	db ULTRA_BALL
 	db HYPER_POTION
@@ -431,6 +448,7 @@ MartSaffron:
 	db X_ATTACK
 	db X_DEFEND
 	db FLOWER_MAIL
+	db LUCKY_EGG
 	db -1 ; end
 
 MartMtMoon:
@@ -444,7 +462,7 @@ MartMtMoon:
 	db -1 ; end
 
 MartIndigoPlateau:
-	db 7 ; # items
+	db 8 ; # items
 	db ULTRA_BALL
 	db MAX_REPEL
 	db HYPER_POTION
@@ -452,6 +470,7 @@ MartIndigoPlateau:
 	db FULL_RESTORE
 	db REVIVE
 	db FULL_HEAL
+	db LUCKY_EGG
 	db -1 ; end
 
 MartUnderground:
