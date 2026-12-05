@@ -1318,12 +1318,17 @@ HeadbuttScript:
 	end
 
 TryHeadbuttOW::
-	ld d, HEADBUTT
-	call CheckPartyMove
-	jr c, .no
+; Interacting with a headbutt tree shakes it: no Pokémon with Headbutt and
+; no prompt, once TM02 Headbutt has been received.
+	ld de, EVENT_GOT_TM02_HEADBUTT
+	ld b, CHECK_FLAG
+	call EventFlagAction
+	ld a, c
+	and a
+	jr z, .no
 
-	ld a, BANK(AskHeadbuttScript)
-	ld hl, AskHeadbuttScript
+	ld a, BANK(AutoHeadbuttScript)
+	ld hl, AutoHeadbuttScript
 	call CallScript
 	scf
 	ret
@@ -1332,17 +1337,18 @@ TryHeadbuttOW::
 	xor a
 	ret
 
-AskHeadbuttScript:
-	opentext
-	writetext AskHeadbuttText
-	yesorno
-	iftrue HeadbuttScript
-	closetext
+AutoHeadbuttScript:
+	reloadmappart
+	callasm ShakeHeadbuttTree
+	callasm TreeMonEncounter
+	iffalse .no_battle
+	randomwildmon
+	startbattle
+	reloadmapafterbattle
 	end
 
-AskHeadbuttText:
-	text_far _AskHeadbuttText
-	text_end
+.no_battle
+	jumptext HeadbuttNothingText
 
 RockSmashFunction:
 	call TryRockSmashFromMenu
