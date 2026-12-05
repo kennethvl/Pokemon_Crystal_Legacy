@@ -587,11 +587,9 @@ wLastEnemyMove:: db
 wPlayerFutureSightCount:: db
 wEnemyFutureSightCount:: db
 
-wGivingExperienceToExpShareHolders:: db
+wExpAwardPass:: db ; EXP_PASS_* (GiveExperiencePoints)
 
-wBackupEnemyMonBaseStats:: ds NUM_EXP_STATS
-wBackupEnemyMonCatchRate:: db
-wBackupEnemyMonBaseExp:: db
+	ds NUM_EXP_STATS + 2 ; unused (was the Exp. Share base stat backup)
 
 wPlayerFutureSightDamage:: dw
 wEnemyFutureSightDamage:: dw
@@ -3625,3 +3623,13 @@ wWindowStackBottom:: ds 1
 INCLUDE "sram.asm"
 
 INCLUDE "hram.asm"
+
+
+SECTION "Level Up Tracking", WRAM0
+
+; Level each party mon had before its first level-up of the current battle,
+; or -1 when no range is recorded. After evolving, the new form is offered
+; every move it learns in (that level, current level].
+; Kept outside the battle UNION: the Pokédex and naming screens shown when
+; catching a Pokémon would overwrite it before the post-battle evolution.
+wLevelBeforeBattleLevelUp:: ds PARTY_LENGTH

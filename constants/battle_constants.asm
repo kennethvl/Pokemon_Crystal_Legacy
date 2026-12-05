@@ -270,3 +270,9 @@ BATTLERESULT_BITMASK EQU (1 << BATTLERESULT_CAUGHT_CELEBI) | (1 << BATTLERESULT_
 ; link_battle_record struct
 LINK_BATTLE_RECORD_LENGTH EQU 2 + (NAME_LENGTH - 1) + 2 * 3
 NUM_LINK_BATTLE_RECORDS EQU 5
+
+; wExpAwardPass
+	const_def
+	const EXP_PASS_PARTICIPANTS        ; Pokémon that took part: one message each
+	const EXP_PASS_REST                ; rest of the party: shared message not shown yet
+	const EXP_PASS_REST_MESSAGE_SHOWN  ; rest of the party: shared message shown

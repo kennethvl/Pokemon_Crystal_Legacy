@@ -2,6 +2,11 @@ EvolvePokemon:
 	ld hl, wEvolvableFlags
 	xor a
 	ld [hl], a
+; outside battle no level range is recorded: offer the current level's moves only
+	ld hl, wLevelBeforeBattleLevelUp
+	ld bc, PARTY_LENGTH
+	ld a, -1
+	call ByteFill
 	ld a, [wCurPartyMon]
 	ld c, a
 	ld b, SET_FLAG
@@ -296,7 +301,7 @@ EvolveAfterBattle_MasterLoop:
 	ld [wTempSpecies], a
 	xor a
 	ld [wMonType], a
-	call LearnLevelMoves
+	call LearnEvolvedFormMoves
 	ld a, [wTempSpecies]
 	dec a
 	call SetSeenAndCaughtMon
@@ -409,6 +414,38 @@ StoppedEvolvingText:
 EvolvingText:
 	text_far _EvolvingText
 	text_end
+
+LearnEvolvedFormMoves:
+; Offer the evolved form every move it learns in (start level, current level],
+; where the start level is the level before its first level-up this battle.
+; Without a recorded start level, only the current level's moves are offered.
+	ld a, [wCurPartyLevel]
+	push af
+	ld c, a
+	ld a, [wCurPartyMon]
+	ld e, a
+	ld d, 0
+	ld hl, wLevelBeforeBattleLevelUp
+	add hl, de
+	ld b, [hl]
+	ld a, b
+	cp c
+	jr c, .loop ; recorded start level is below the current level
+	ld b, c
+	dec b
+.loop
+	inc b
+	ld a, b
+	ld [wCurPartyLevel], a
+	push bc
+	call LearnLevelMoves
+	pop bc
+	ld a, b
+	cp c
+	jr nz, .loop
+	pop af
+	ld [wCurPartyLevel], a
+	ret
 
 LearnLevelMoves:
 	ld a, [wTempSpecies]

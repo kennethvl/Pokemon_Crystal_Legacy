@@ -502,6 +502,8 @@ PokeBallEffect:
 
 	call ClearSprites
 
+	call GiveExperienceForCaughtMon
+
 	ld a, [wTempSpecies]
 	dec a
 	call CheckCaughtMon
@@ -710,6 +712,28 @@ PokeBallEffect:
 	ld hl, wParkBallsRemaining
 	dec [hl]
 	ret
+
+GiveExperienceForCaughtMon:
+; Gen VI: catching a wild Pokémon awards EXP like defeating it.
+; Level-ups and move learning overwrite the species/level/base data the rest
+; of the capture uses, so save and restore them.
+	ld a, [wCurPartySpecies]
+	push af
+	ld a, [wTempSpecies]
+	push af
+	ld a, [wCurPartyLevel]
+	push af
+	farcall EmptyBattleTextbox
+	call LoadTilemapToTempTilemap
+	farcall GiveExperiencePoints
+	pop af
+	ld [wCurPartyLevel], a
+	pop af
+	ld [wTempSpecies], a
+	pop af
+	ld [wCurPartySpecies], a
+	ld [wCurSpecies], a
+	jp GetBaseData
 
 BallMultiplierFunctionTable:
 ; table of routines that increase or decrease the catch rate based on
@@ -1297,6 +1321,10 @@ RareCandyEffect:
 	ld a, MON_LEVEL
 	call GetPartyParamLocation
 
+	ld a, [hl]
+	cp MAX_LEVEL
+	jp nc, .max_level
+
 	ld a, [wLevelCap]
 	ld b, a
 	ld a, [hl]
@@ -1376,6 +1404,17 @@ RareCandyEffect:
 	ld [wForceEvolution], a
 	farcall EvolvePokemon
 
+	jp UseDisposableItem
+
+.max_level
+; At max level the candy can't raise the level, but it still triggers an
+; eligible level-up evolution. With nothing to evolve into, it has no effect.
+	xor a
+	ld [wForceEvolution], a
+	farcall EvolvePokemon
+	ld a, [wMonTriedToEvolve]
+	and a
+	jp z, NoEffectMessage
 	jp UseDisposableItem
 
 HealPowderEffect:
