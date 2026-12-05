@@ -5,6 +5,7 @@
 	const GOLDENRODDEPTSTORE5F_POKEFAN_M
 	const GOLDENRODDEPTSTORE5F_CARRIE
 	const GOLDENRODDEPTSTORE5F_RECEPTIONIST
+	const GOLDENRODDEPTSTORE5F_CLERK2
 
 GoldenrodDeptStore5F_MapScripts:
 	def_scene_scripts
@@ -23,41 +24,21 @@ GoldenrodDeptStore5F_MapScripts:
 	endcallback
 
 GoldenrodDeptStore5FClerkScript:
-; Every TM is sold here, split between two lists (a mart holds at most
-; MAX_MART_ITEMS items): attack TMs and other TMs.
+; Every TM is sold on this floor, split between two clerks (a mart holds at
+; most MAX_MART_ITEMS items): this one sells the attack TMs.
 	faceplayer
 	opentext
-	writetext GoldenrodDeptStore5FClerkWhichTMsText
-	loadmenu .MenuHeader
-	verticalmenu
-	closewindow
-	ifequal 1, .attack
-	ifequal 2, .other
-	closetext
-	end
-
-.attack
 	pokemart MARTTYPE_STANDARD, MART_GOLDENROD_5F_1
 	closetext
 	end
 
-.other
+GoldenrodDeptStore5FClerk2Script:
+; ...and this one the status and support TMs.
+	faceplayer
+	opentext
 	pokemart MARTTYPE_STANDARD, MART_GOLDENROD_5F_2
 	closetext
 	end
-
-.MenuHeader:
-	db MENU_BACKUP_TILES ; flags
-	menu_coords 0, 4, 13, TEXTBOX_Y - 1
-	dw .MenuData
-	db 1 ; default option
-
-.MenuData:
-	db STATICMENU_CURSOR ; flags
-	db 3 ; items
-	db "ATTACK TMs@"
-	db "OTHER TMs@"
-	db "CANCEL@"
 
 GoldenrodDeptStore5FReceptionistScript:
 	faceplayer
@@ -209,11 +190,6 @@ GoldenrodDeptStore5FPokefanMText:
 	cont "own feelings!"
 	done
 
-GoldenrodDeptStore5FClerkWhichTMsText:
-	text "Which TMs would"
-	line "you like to see?"
-	done
-
 GoldenrodDeptStore5FDirectoryText:
 	text "Customize Your"
 	line "#MON"
@@ -241,4 +217,5 @@ GoldenrodDeptStore5F_MapEvents:
 	object_event  6,  3, SPRITE_COOLTRAINER_M, SPRITEMOVEDATA_SPINRANDOM_SLOW, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, Mike, -1
 	object_event 13,  5, SPRITE_POKEFAN_M, SPRITEMOVEDATA_WANDER, 2, 2, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, GoldenrodDeptStore5FPokefanMScript, -1
 	object_event  9,  1, SPRITE_TWIN, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, Carrie, -1
-	object_event  7,  5, SPRITE_RECEPTIONIST, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, GoldenrodDeptStore5FReceptionistScript, EVENT_GOLDENROD_DEPT_STORE_5F_HAPPINESS_EVENT_LADY
+	object_event  5,  5, SPRITE_RECEPTIONIST, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, GoldenrodDeptStore5FReceptionistScript, EVENT_GOLDENROD_DEPT_STORE_5F_HAPPINESS_EVENT_LADY
+	object_event  7,  5, SPRITE_CLERK, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, GoldenrodDeptStore5FClerk2Script, -1

@@ -21,8 +21,8 @@ MAX_MART_ITEMS EQU 37
 	const MART_GOLDENROD_2F_2
 	const MART_GOLDENROD_3F
 	const MART_GOLDENROD_4F
-	const MART_GOLDENROD_5F_1 ; attack TMs
-	const MART_GOLDENROD_5F_2 ; other TMs
+	const MART_GOLDENROD_5F_1 ; attack TMs (5F clerk 1)
+	const MART_GOLDENROD_5F_2 ; status/support TMs (5F clerk 2)
 	const MART_OLIVINE
 	const MART_ECRUTEAK
 	const MART_MAHOGANY_1
