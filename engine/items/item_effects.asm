@@ -244,12 +244,9 @@ PokeBallEffect:
 
 	ld a, [wEnemyMonCatchRate]
 	ld b, a
-	ld a, [wBattleType]
-	cp BATTLETYPE_TUTORIAL
-	jp z, .catch_without_fail
-	ld a, [wCurItem]
-	cp MASTER_BALL
-	jp z, .catch_without_fail
+; Every ball behaves like a Master Ball: guaranteed catch.
+; (The catch rate calculation below is kept but no longer reached.)
+	jp .catch_without_fail
 	ld a, [wCurItem]
 	ld c, a
 	ld hl, BallMultiplierFunctionTable
