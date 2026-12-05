@@ -1,3 +1,7 @@
+; Longest mart item list. Limited by the item price buffer, wMartItem1BCD,
+; which shares a full WRAMX union (3 bytes per item).
+MAX_MART_ITEMS EQU 37
+
 ; mart types (see engine/items/mart.asm)
 	const_def
 	const MARTTYPE_STANDARD

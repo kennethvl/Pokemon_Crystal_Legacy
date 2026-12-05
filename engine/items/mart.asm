@@ -104,7 +104,7 @@ LoadMartPointer:
 	ld hl, wCurMartCount
 	assert wCurMartCount + 1 == wCurMartItems
 	xor a
-	ld bc, 16
+	ld bc, 1 + MAX_MART_ITEMS + 1
 	call ByteFill
 	xor a ; STANDARDMART_HOWMAYIHELPYOU
 	ld [wMartJumptableIndex], a

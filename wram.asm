@@ -1855,17 +1855,8 @@ wBugContestWinnerName:: ds NAME_LENGTH
 
 SECTION UNION "Miscellaneous WRAM 1", WRAMX
 
-; mart items
-wMartItem1BCD:: ds 3
-wMartItem2BCD:: ds 3
-wMartItem3BCD:: ds 3
-wMartItem4BCD:: ds 3
-wMartItem5BCD:: ds 3
-wMartItem6BCD:: ds 3
-wMartItem7BCD:: ds 3
-wMartItem8BCD:: ds 3
-wMartItem9BCD:: ds 3
-wMartItem10BCD:: ds 3
+; mart item prices (3-byte BCD each)
+wMartItem1BCD:: ds 3 * MAX_MART_ITEMS
 
 
 SECTION UNION "Miscellaneous WRAM 1", WRAMX
@@ -2286,11 +2277,6 @@ wBattleResult::
 wUsingItemWithSelect:: db
 
 UNION
-; mart data
-wCurMartCount:: db
-wCurMartItems:: ds 15
-
-NEXTU
 ; elevator data
 wCurElevatorCount:: db
 wCurElevatorFloors:: ds 15
@@ -3636,3 +3622,11 @@ wLevelBeforeBattleLevelUp:: ds PARTY_LENGTH
 
 ; Town Map fly: spawn point + 1 picked on the Pokégear map card, or 0
 wTownMapFlySpawn:: db
+
+
+SECTION "Mart Data", WRAM0
+
+; mart data: item count, up to MAX_MART_ITEMS items, -1
+; (moved here from the full WRAMX bank to allow longer marts)
+wCurMartCount:: db
+wCurMartItems:: ds MAX_MART_ITEMS + 1
