@@ -25,9 +25,7 @@ endr
 ; Fish for monsters with rod b from encounter data in FishGroup at hl.
 ; Return monster d at level e.
 
-	call Random
-	cp [hl]
-	jr nc, .no_bite
+	; Every cast gets a bite (the group's bite chance is ignored).
 
 	; Get encounter data by rod:
 	; 0: Old
@@ -62,10 +60,6 @@ endr
 	call z, .TimeEncounter
 
 	ld e, [hl]
-	ret
-
-.no_bite
-	ld de, 0
 	ret
 
 .TimeEncounter:
