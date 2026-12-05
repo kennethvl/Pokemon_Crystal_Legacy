@@ -472,11 +472,35 @@ StartMenu_Pokedex:
 	ret
 
 StartMenu_Pokegear:
+	xor a
+	ld [wTownMapFlySpawn], a
 	call FadeToMenu
 	farcall PokeGear
+	ld a, [wTownMapFlySpawn]
+	and a
+	jr nz, .town_map_fly
 	call CloseSubmenu
 	ld a, 0
 	ret
+
+.town_map_fly
+; A town was picked on the Pokégear map card: warp there instantly.
+	dec a
+	ld [wDefaultSpawnpoint], a
+	xor a
+	ld [wTownMapFlySpawn], a
+	call ExitAllMenus
+	ld hl, Script_TownMapFly
+	call QueueScript
+	ld a, 4 ; exit menu and run script
+	ret
+
+Script_TownMapFly:
+	special UpdateTimePals
+	special WarpToSpawnPoint
+	loadvar VAR_MOVEMENT, PLAYER_NORMAL
+	newloadmap MAPSETUP_TELEPORT
+	end
 
 StartMenu_Pack:
 	call FadeToMenu

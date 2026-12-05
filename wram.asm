@@ -3625,7 +3625,7 @@ INCLUDE "sram.asm"
 INCLUDE "hram.asm"
 
 
-SECTION "Level Up Tracking", WRAM0
+SECTION "Legacy Patches", WRAM0
 
 ; Level each party mon had before its first level-up of the current battle,
 ; or -1 when no range is recorded. After evolving, the new form is offered
@@ -3633,3 +3633,6 @@ SECTION "Level Up Tracking", WRAM0
 ; Kept outside the battle UNION: the Pokédex and naming screens shown when
 ; catching a Pokémon would overwrite it before the post-battle evolution.
 wLevelBeforeBattleLevelUp:: ds PARTY_LENGTH
+
+; Town Map fly: spawn point + 1 picked on the Pokégear map card, or 0
+wTownMapFlySpawn:: db

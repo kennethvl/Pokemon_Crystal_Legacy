@@ -691,6 +691,9 @@ PokegearMap_ContinueMap:
 	and B_BUTTON
 	jr nz, .cancel
 	ld a, [hl]
+	and A_BUTTON
+	jr nz, .fly
+	ld a, [hl]
 	and D_RIGHT
 	jr nz, .right
 	ld a, [hl]
@@ -722,6 +725,10 @@ PokegearMap_ContinueMap:
 	call Pokegear_SwitchPage
 	ret
 
+.fly
+	call PokegearMap_TryFly
+	ret nc
+	; close the Pokégear; the start menu does the warp
 .cancel
 	ld hl, wJumptableIndex
 	set 7, [hl]
@@ -2359,6 +2366,88 @@ CheckIfVisitedFlypoint:
 	pop bc
 	and a
 	ret
+
+PokegearMap_TryFly:
+; Town Map fly: pressing A on a visited town on the map card flies there,
+; with no Fly Pokémon or badge needed. Return carry and set wTownMapFlySpawn
+; if the flight is allowed; otherwise play the "wrong" sound.
+	call TownMapFly_CheckBlockedHere
+	jr c, .fail
+	ld a, [wPokegearMapCursorLandmark]
+	ld b, a
+	ld hl, Flypoints
+.loop
+	ld a, [hli]
+	cp -1
+	jr z, .fail ; not a town
+	cp b
+	jr z, .found
+	inc hl
+	jr .loop
+
+.found
+	ld c, [hl]
+	push bc
+	call HasVisitedSpawn
+	pop bc
+	and a
+	jr z, .fail ; not visited yet
+	ld a, c
+	inc a
+	ld [wTownMapFlySpawn], a
+	scf
+	ret
+
+.fail
+	ld de, SFX_WRONG
+	call PlaySFX
+	and a
+	ret
+
+TownMapFly_CheckBlockedHere:
+; Return carry where flying out would cut a run short or break an event:
+; the Bug-Catching Contest, the Elite Four and Hall of Fame, a Battle Tower
+; challenge and the S.S. Aqua.
+	ld de, ENGINE_BUG_CONTEST_TIMER
+	ld b, CHECK_FLAG
+	farcall EngineFlagAction
+	ld a, c
+	and a
+	jr nz, .blocked
+	ld a, [wMapGroup]
+	ld b, a
+	ld a, [wMapNumber]
+	ld c, a
+	ld hl, .NoFlyMaps
+.loop
+	ld a, [hli]
+	cp -1
+	ret z ; no carry: allowed
+	cp b
+	ld a, [hli]
+	jr nz, .loop
+	cp c
+	jr nz, .loop
+.blocked
+	scf
+	ret
+
+.NoFlyMaps:
+	map_id WILLS_ROOM
+	map_id KOGAS_ROOM
+	map_id BRUNOS_ROOM
+	map_id KARENS_ROOM
+	map_id LANCES_ROOM
+	map_id HALL_OF_FAME
+	map_id BATTLE_TOWER_BATTLE_ROOM
+	map_id BATTLE_TOWER_ELEVATOR
+	map_id BATTLE_TOWER_HALLWAY
+	map_id FAST_SHIP_1F
+	map_id FAST_SHIP_CABINS_NNW_NNE_NE
+	map_id FAST_SHIP_CABINS_SW_SSW_NW
+	map_id FAST_SHIP_CABINS_SE_SSE_CAPTAINS_CABIN
+	map_id FAST_SHIP_B1F
+	db -1 ; end
 
 HasVisitedSpawn:
 ; Check if spawn point c has been visited.
