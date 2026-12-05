@@ -12,8 +12,6 @@ Marts:
 	dw MartGoldenrod4F
 	dw MartGoldenrod5F1
 	dw MartGoldenrod5F2
-	dw MartGoldenrod5F3
-	dw MartGoldenrod5F4
 	dw MartOlivine
 	dw MartEcruteak
 	dw MartMahogany1
@@ -219,35 +217,61 @@ MartGoldenrod4F:
 	db -1 ; end
 
 MartGoldenrod5F1:
-	db 3 ; # items
-	db TM_THUNDERPUNCH
-	db TM_FIRE_PUNCH
+	db 32 ; # items
+	db TM_DYNAMICPUNCH
+	db TM_HEADBUTT
+	db TM_ROLLOUT
+	db TM_ZAP_CANNON
+	db TM_ROCK_SMASH
+	db TM_HIDDEN_POWER
+	db TM_SNORE
+	db TM_BLIZZARD
+	db TM_HYPER_BEAM
+	db TM_ICY_WIND
+	db TM_GIGA_DRAIN
+	db TM_FRUSTRATION
+	db TM_SOLARBEAM
+	db TM_IRON_TAIL
+	db TM_DRAGONBREATH
+	db TM_THUNDER
+	db TM_EARTHQUAKE
+	db TM_RETURN
+	db TM_DIG
+	db TM_PSYCHIC_M
+	db TM_SHADOW_BALL
+	db TM_MUD_SLAP
 	db TM_ICE_PUNCH
+	db TM_SLUDGE_BOMB
+	db TM_FIRE_BLAST
+	db TM_SWIFT
+	db TM_THUNDERPUNCH
+	db TM_DREAM_EATER
+	db TM_THIEF
+	db TM_STEEL_WING
+	db TM_FIRE_PUNCH
+	db TM_FURY_CUTTER
 	db -1 ; end
 
 MartGoldenrod5F2:
-	db 4 ; # items
-	db TM_THUNDERPUNCH
-	db TM_FIRE_PUNCH
-	db TM_ICE_PUNCH
-	db TM_HEADBUTT
-	db -1 ; end
-
-MartGoldenrod5F3:
-	db 4 ; # items
-	db TM_THUNDERPUNCH
-	db TM_FIRE_PUNCH
-	db TM_ICE_PUNCH
-	db TM_ROCK_SMASH
-	db -1 ; end
-
-MartGoldenrod5F4:
-	db 5 ; # items
-	db TM_THUNDERPUNCH
-	db TM_FIRE_PUNCH
-	db TM_ICE_PUNCH
-	db TM_HEADBUTT
-	db TM_ROCK_SMASH
+	db 18 ; # items
+	db TM_CURSE
+	db TM_ROAR
+	db TM_TOXIC
+	db TM_PSYCH_UP
+	db TM_SUNNY_DAY
+	db TM_SWEET_SCENT
+	db TM_PROTECT
+	db TM_RAIN_DANCE
+	db TM_ENDURE
+	db TM_DOUBLE_TEAM
+	db TM_SWAGGER
+	db TM_SLEEP_TALK
+	db TM_SANDSTORM
+	db TM_DEFENSE_CURL
+	db TM_DETECT
+	db TM_REST
+	db TM_ATTRACT
+	db TM_NIGHTMARE
 	db -1 ; end
 
 MartOlivine:

@@ -23,38 +23,41 @@ GoldenrodDeptStore5F_MapScripts:
 	endcallback
 
 GoldenrodDeptStore5FClerkScript:
+; Every TM is sold here, split between two lists (a mart holds at most
+; MAX_MART_ITEMS items): attack TMs and other TMs.
 	faceplayer
 	opentext
-	checkevent EVENT_GOT_TM02_HEADBUTT
-	iftrue .headbutt
-	checkevent EVENT_GOT_TM08_ROCK_SMASH
-	iftrue .onlyrocksmash
-	sjump .neither
+	writetext GoldenrodDeptStore5FClerkWhichTMsText
+	loadmenu .MenuHeader
+	verticalmenu
+	closewindow
+	ifequal 1, .attack
+	ifequal 2, .other
+	closetext
+	end
 
-.headbutt
-	checkevent EVENT_GOT_TM08_ROCK_SMASH
-	iftrue .both
-	sjump .onlyheadbutt
-
-.neither
+.attack
 	pokemart MARTTYPE_STANDARD, MART_GOLDENROD_5F_1
 	closetext
 	end
 
-.onlyheadbutt
+.other
 	pokemart MARTTYPE_STANDARD, MART_GOLDENROD_5F_2
 	closetext
 	end
 
-.onlyrocksmash
-	pokemart MARTTYPE_STANDARD, MART_GOLDENROD_5F_3
-	closetext
-	end
+.MenuHeader:
+	db MENU_BACKUP_TILES ; flags
+	menu_coords 0, 4, 13, TEXTBOX_Y - 1
+	dw .MenuData
+	db 1 ; default option
 
-.both
-	pokemart MARTTYPE_STANDARD, MART_GOLDENROD_5F_4
-	closetext
-	end
+.MenuData:
+	db STATICMENU_CURSOR ; flags
+	db 3 ; items
+	db "ATTACK TMs@"
+	db "OTHER TMs@"
+	db "CANCEL@"
 
 GoldenrodDeptStore5FReceptionistScript:
 	faceplayer
@@ -206,6 +209,11 @@ GoldenrodDeptStore5FPokefanMText:
 
 	para "original trainer's"
 	line "feelings for it."
+	done
+
+GoldenrodDeptStore5FClerkWhichTMsText:
+	text "Which TMs would"
+	line "you like to see?"
 	done
 
 GoldenrodDeptStore5FDirectoryText:
