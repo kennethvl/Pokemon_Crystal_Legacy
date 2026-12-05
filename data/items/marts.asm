@@ -106,7 +106,7 @@ MartViolet:
 	db -1 ; end
 
 MartAzalea:
-	db 20 ; # items
+	db 21 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
@@ -126,6 +126,7 @@ MartAzalea:
 	db PARLYZ_HEAL
 	db AWAKENING
 	db CHARCOAL
+	db ETHER
 	db LUCKY_EGG
 	db -1 ; end
 
@@ -146,7 +147,7 @@ MartCianwood:
 	db -1 ; end
 	
 MartGoldenrod2F1:
-	db 7 ; # items
+	db 12 ; # items
 	db POTION
 	db SUPER_POTION
 	db ANTIDOTE
@@ -154,6 +155,11 @@ MartGoldenrod2F1:
 	db AWAKENING
 	db BURN_HEAL
 	db ICE_HEAL
+	db ETHER
+	db MAX_ETHER
+	db ELIXER
+	db MAX_ELIXER
+	db MAX_REVIVE
 	db -1 ; end
 
 MartGoldenrod2F2:
@@ -191,12 +197,14 @@ MartGoldenrod3F:
 	db -1 ; end
 
 MartGoldenrod4F:
-	db 16 ; # items
+	db 18 ; # items
 	db PROTEIN
 	db IRON
 	db CARBOS
 	db CALCIUM
 	db HP_UP
+	db PP_UP
+	db RARE_CANDY
 	db FIRE_STONE
 	db WATER_STONE
 	db THUNDERSTONE
@@ -243,7 +251,7 @@ MartGoldenrod5F4:
 	db -1 ; end
 
 MartOlivine:
-	db 21 ; # items
+	db 24 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
@@ -264,11 +272,14 @@ MartOlivine:
 	db ICE_HEAL
 	db SUPER_REPEL
 	db SURF_MAIL
+	db ETHER
+	db PP_UP
+	db ELIXER
 	db LUCKY_EGG
 	db -1 ; end
 
 MartEcruteak:
-	db 21 ; # items
+	db 23 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
@@ -289,11 +300,13 @@ MartEcruteak:
 	db BURN_HEAL
 	db ICE_HEAL
 	db REVIVE
+	db ETHER
+	db PP_UP
 	db LUCKY_EGG
 	db -1 ; end
 
 MartMahogany1:
-	db 17 ; # items
+	db 22 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
@@ -310,11 +323,16 @@ MartMahogany1:
 	db TINYMUSHROOM
 	db SLOWPOKETAIL
 	db POTION
+	db ETHER
+	db PP_UP
+	db ELIXER
+	db MAX_ETHER
+	db RARE_CANDY
 	db LUCKY_EGG
 	db -1 ; end
 
 MartMahogany2:
-	db 24 ; # items
+	db 29 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
@@ -338,11 +356,16 @@ MartMahogany2:
 	db TM_DETECT
 	db TM_FRUSTRATION
 	db TM_ROAR
+	db ETHER
+	db PP_UP
+	db ELIXER
+	db MAX_ETHER
+	db RARE_CANDY
 	db LUCKY_EGG
 	db -1 ; end
 
 MartBlackthorn:
-	db 21 ; # items
+	db 28 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
@@ -363,11 +386,18 @@ MartBlackthorn:
 	db TM_PSYCH_UP
 	db TM_RAIN_DANCE
 	db TM_SUNNY_DAY
+	db ETHER
+	db PP_UP
+	db ELIXER
+	db MAX_ETHER
+	db RARE_CANDY
+	db MAX_ELIXER
+	db MAX_REVIVE
 	db LUCKY_EGG
 	db -1 ; end
 
 MartViridian:
-	db 20 ; # items
+	db 27 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
@@ -387,11 +417,18 @@ MartViridian:
 	db AWAKENING
 	db BURN_HEAL
 	db FLOWER_MAIL
+	db ETHER
+	db PP_UP
+	db ELIXER
+	db MAX_ETHER
+	db RARE_CANDY
+	db MAX_ELIXER
+	db MAX_REVIVE
 	db LUCKY_EGG
 	db -1 ; end
 
 MartPewter:
-	db 18 ; # items
+	db 25 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
@@ -409,11 +446,18 @@ MartPewter:
 	db PARLYZ_HEAL
 	db AWAKENING
 	db BURN_HEAL
+	db ETHER
+	db PP_UP
+	db ELIXER
+	db MAX_ETHER
+	db RARE_CANDY
+	db MAX_ELIXER
+	db MAX_REVIVE
 	db LUCKY_EGG
 	db -1 ; end
 
 MartCerulean:
-	db 19 ; # items
+	db 26 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
@@ -432,11 +476,18 @@ MartCerulean:
 	db X_ATTACK
 	db DIRE_HIT
 	db SURF_MAIL
+	db ETHER
+	db PP_UP
+	db ELIXER
+	db MAX_ETHER
+	db RARE_CANDY
+	db MAX_ELIXER
+	db MAX_REVIVE
 	db LUCKY_EGG
 	db -1 ; end
 
 MartLavender:
-	db 19 ; # items
+	db 26 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
@@ -455,11 +506,18 @@ MartLavender:
 	db PARLYZ_HEAL
 	db AWAKENING
 	db BURN_HEAL
+	db ETHER
+	db PP_UP
+	db ELIXER
+	db MAX_ETHER
+	db RARE_CANDY
+	db MAX_ELIXER
+	db MAX_REVIVE
 	db LUCKY_EGG
 	db -1 ; end
 
 MartVermilion:
-	db 19 ; # items
+	db 26 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
@@ -478,11 +536,18 @@ MartVermilion:
 	db AWAKENING
 	db BURN_HEAL
 	db LITEBLUEMAIL
+	db ETHER
+	db PP_UP
+	db ELIXER
+	db MAX_ETHER
+	db RARE_CANDY
+	db MAX_ELIXER
+	db MAX_REVIVE
 	db LUCKY_EGG
 	db -1 ; end
 
 MartCeladon2F1:
-	db 7 ; # items
+	db 12 ; # items
 	db POTION
 	db SUPER_POTION
 	db HYPER_POTION
@@ -490,6 +555,11 @@ MartCeladon2F1:
 	db REVIVE
 	db SUPER_REPEL
 	db MAX_REPEL
+	db ETHER
+	db MAX_ETHER
+	db ELIXER
+	db MAX_ELIXER
+	db MAX_REVIVE
 	db -1 ; end
 
 MartCeladon2F2:
@@ -538,12 +608,14 @@ MartCeladon3F_2:
 	db -1 ; end
 
 MartCeladon4F:
-	db 5 ; # items
+	db 7 ; # items
 	db HP_UP
 	db PROTEIN
 	db IRON
 	db CARBOS
 	db CALCIUM
+	db PP_UP
+	db RARE_CANDY
 	db -1 ; end
 
 MartCeladon5F1:
@@ -595,7 +667,7 @@ MartCeladon5F2_2:
 	db -1 ; end
 
 MartFuchsia:
-	db 17 ; # items
+	db 24 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
@@ -612,11 +684,18 @@ MartFuchsia:
 	db FULL_HEAL
 	db MAX_REPEL
 	db FLOWER_MAIL
+	db ETHER
+	db PP_UP
+	db ELIXER
+	db MAX_ETHER
+	db RARE_CANDY
+	db MAX_ELIXER
+	db MAX_REVIVE
 	db LUCKY_EGG
 	db -1 ; end
 
 MartSaffron:
-	db 18 ; # items
+	db 25 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
@@ -634,6 +713,13 @@ MartSaffron:
 	db X_ATTACK
 	db X_DEFEND
 	db FLOWER_MAIL
+	db ETHER
+	db PP_UP
+	db ELIXER
+	db MAX_ETHER
+	db RARE_CANDY
+	db MAX_ELIXER
+	db MAX_REVIVE
 	db LUCKY_EGG
 	db -1 ; end
 
@@ -648,7 +734,7 @@ MartMtMoon:
 	db -1 ; end
 
 MartIndigoPlateau:
-	db 18 ; # items
+	db 25 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
@@ -666,6 +752,13 @@ MartIndigoPlateau:
 	db FULL_RESTORE
 	db REVIVE
 	db FULL_HEAL
+	db ETHER
+	db PP_UP
+	db ELIXER
+	db MAX_ETHER
+	db RARE_CANDY
+	db MAX_ELIXER
+	db MAX_REVIVE
 	db LUCKY_EGG
 	db -1 ; end
 
