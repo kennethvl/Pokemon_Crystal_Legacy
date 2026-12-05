@@ -94,6 +94,14 @@ RuinsOfAlphAerodactylChamberWallPatternRight:
 	setval UNOWNWORDS_LIGHT
 	special DisplayUnownWords
 	closetext
+; With HM05 Flash and the Zephyr Badge, reading the "LIGHT" wall opens it,
+; as using Flash here would (no Pokémon with Flash needed).
+	checkevent EVENT_GOT_HM05_FLASH
+	iffalse .NoFlash
+	checkflag ENGINE_ZEPHYRBADGE
+	iffalse .NoFlash
+	setevent EVENT_WALL_OPENED_IN_AERODACTYL_CHAMBER
+.NoFlash:
 	end
 
 .WallOpen:

@@ -204,6 +204,22 @@ ReplaceTimeOfDayPals:
 	ld a, [wStatusFlags]
 	bit STATUSFLAGS_FLASH_F, a
 	jr nz, .UsedFlash
+; Dark caves are lit automatically once HM05 Flash and the Zephyr Badge
+; have been obtained: no Pokémon with Flash needed.
+	ld a, [wJohtoBadges]
+	bit ZEPHYRBADGE, a
+	jr z, .Dark
+	push bc
+	push de
+	ld de, EVENT_GOT_HM05_FLASH
+	ld b, CHECK_FLAG
+	call EventFlagAction
+	ld a, c
+	pop de
+	pop bc
+	and a
+	jr nz, .UsedFlash
+.Dark:
 	ld a, DARKNESS_PALSET
 	ld [wTimeOfDayPalset], a
 	ret
