@@ -43,7 +43,18 @@ Marts:
 	assert_table_length NUM_MARTS
 
 MartCherrygrove:
-	db 5 ; # items
+	db 16 ; # items
+	db POKE_BALL
+	db GREAT_BALL
+	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db POTION
 	db ANTIDOTE
 	db PARLYZ_HEAL
@@ -52,8 +63,18 @@ MartCherrygrove:
 	db -1 ; end
 
 MartCherrygroveDex:
-	db 6 ; # items
+	db 16 ; # items
 	db POKE_BALL
+	db GREAT_BALL
+	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db POTION
 	db ANTIDOTE
 	db PARLYZ_HEAL
@@ -62,8 +83,18 @@ MartCherrygroveDex:
 	db -1 ; end
 
 MartViolet:
-	db 9 ; # items
+	db 19 ; # items
 	db POKE_BALL
+	db GREAT_BALL
+	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db POTION
 	db REPEL
 	db ESCAPE_ROPE
@@ -75,8 +106,18 @@ MartViolet:
 	db -1 ; end
 
 MartAzalea:
-	db 10 ; # items
+	db 20 ; # items
 	db POKE_BALL
+	db GREAT_BALL
+	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db POTION
 	db SUPER_POTION
 	db SUPER_REPEL
@@ -116,9 +157,18 @@ MartGoldenrod2F1:
 	db -1 ; end
 
 MartGoldenrod2F2:
-	db 10 ; # items
+	db 19 ; # items
 	db POKE_BALL
 	db GREAT_BALL
+	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db ESCAPE_ROPE
 	db REPEL
 	db SUPER_REPEL
@@ -182,8 +232,18 @@ MartGoldenrod5F4:
 	db -1 ; end
 
 MartOlivine:
-	db 11 ; # items
+	db 21 ; # items
+	db POKE_BALL
 	db GREAT_BALL
+	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db SUPER_POTION
 	db HYPER_POTION
 	db FULL_HEAL
@@ -197,9 +257,18 @@ MartOlivine:
 	db -1 ; end
 
 MartEcruteak:
-	db 12 ; # items
+	db 21 ; # items
 	db POKE_BALL
 	db GREAT_BALL
+	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db POTION
 	db SUPER_POTION
 	db FULL_HEAL
@@ -213,18 +282,39 @@ MartEcruteak:
 	db -1 ; end
 
 MartMahogany1:
-	db 7 ; # items
+	db 17 ; # items
+	db POKE_BALL
+	db GREAT_BALL
+	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db TM_FRUSTRATION
 	db TM_ROAR
 	db TINYMUSHROOM
 	db SLOWPOKETAIL
-	db POKE_BALL
 	db POTION
 	db LUCKY_EGG
 	db -1 ; end
 
 MartMahogany2:
-	db 13 ; # items
+	db 24 ; # items
+	db POKE_BALL
+	db GREAT_BALL
+	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db RAGECANDYBAR
 	db METAL_COAT
 	db UP_GRADE
@@ -241,8 +331,18 @@ MartMahogany2:
 	db -1 ; end
 
 MartBlackthorn:
-	db 11 ; # items
+	db 21 ; # items
+	db POKE_BALL
+	db GREAT_BALL
 	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db HYPER_POTION
 	db MAX_REPEL
 	db FULL_HEAL
@@ -256,8 +356,18 @@ MartBlackthorn:
 	db -1 ; end
 
 MartViridian:
-	db 10 ; # items
+	db 20 ; # items
+	db POKE_BALL
+	db GREAT_BALL
 	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db HYPER_POTION
 	db FULL_HEAL
 	db REVIVE
@@ -270,8 +380,18 @@ MartViridian:
 	db -1 ; end
 
 MartPewter:
-	db 8 ; # items
+	db 18 ; # items
+	db POKE_BALL
 	db GREAT_BALL
+	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db SUPER_POTION
 	db SUPER_REPEL
 	db ANTIDOTE
@@ -282,9 +402,18 @@ MartPewter:
 	db -1 ; end
 
 MartCerulean:
-	db 10 ; # items
+	db 19 ; # items
+	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db SUPER_POTION
 	db SUPER_REPEL
 	db FULL_HEAL
@@ -296,8 +425,18 @@ MartCerulean:
 	db -1 ; end
 
 MartLavender:
-	db 9 ; # items
+	db 19 ; # items
+	db POKE_BALL
 	db GREAT_BALL
+	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db POTION
 	db SUPER_POTION
 	db MAX_REPEL
@@ -309,8 +448,18 @@ MartLavender:
 	db -1 ; end
 
 MartVermilion:
-	db 9 ; # items
+	db 19 ; # items
+	db POKE_BALL
+	db GREAT_BALL
 	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db SUPER_POTION
 	db HYPER_POTION
 	db REVIVE
@@ -333,10 +482,18 @@ MartCeladon2F1:
 	db -1 ; end
 
 MartCeladon2F2:
-	db 11 ; # items
+	db 19 ; # items
 	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db ESCAPE_ROPE
 	db FULL_HEAL
 	db ANTIDOTE
@@ -427,9 +584,18 @@ MartCeladon5F2_2:
 	db -1 ; end
 
 MartFuchsia:
-	db 8 ; # items
+	db 17 ; # items
+	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db SUPER_POTION
 	db HYPER_POTION
 	db FULL_HEAL
@@ -439,9 +605,18 @@ MartFuchsia:
 	db -1 ; end
 
 MartSaffron:
-	db 9 ; # items
+	db 18 ; # items
+	db POKE_BALL
 	db GREAT_BALL
 	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db HYPER_POTION
 	db MAX_POTION
 	db FULL_HEAL
@@ -462,8 +637,18 @@ MartMtMoon:
 	db -1 ; end
 
 MartIndigoPlateau:
-	db 8 ; # items
+	db 18 ; # items
+	db POKE_BALL
+	db GREAT_BALL
 	db ULTRA_BALL
+	db MASTER_BALL
+	db LEVEL_BALL
+	db LURE_BALL
+	db MOON_BALL
+	db FRIEND_BALL
+	db FAST_BALL
+	db HEAVY_BALL
+	db LOVE_BALL
 	db MAX_REPEL
 	db HYPER_POTION
 	db MAX_POTION
