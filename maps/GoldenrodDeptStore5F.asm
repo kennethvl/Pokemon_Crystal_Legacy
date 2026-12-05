@@ -200,15 +200,13 @@ GoldenrodDeptStore5FLassText:
 	done
 
 GoldenrodDeptStore5FPokefanMText:
-	text "You can't rename a"
-	line "#MON you get in"
-	cont "a trade."
+	text "The NAME RATER can"
+	line "even rename #MON"
+	cont "you get in a trade."
 
-	para "The name is a re-"
-	line "flection of the"
-
-	para "original trainer's"
-	line "feelings for it."
+	para "Give it a name"
+	line "that reflects your"
+	cont "own feelings!"
 	done
 
 GoldenrodDeptStore5FClerkWhichTMsText:
