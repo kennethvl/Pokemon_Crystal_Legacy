@@ -407,6 +407,12 @@ _MoveBoulderText::
 	line "move boulders."
 	prompt
 
+_StrengthActivatedText::
+	text "STRENGTH made it"
+	line "possible to move"
+	cont "boulders around!"
+	done
+
 _AskStrengthText::
 	text "A #MON may be"
 	line "able to move this."

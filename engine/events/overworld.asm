@@ -1068,15 +1068,18 @@ AskStrengthScript:
 	jumptext BouldersMoveText
 
 .AskStrength:
-	opentext
-	writetext AskStrengthText
-	yesorno
-	iftrue Script_UsedStrength
-	closetext
-	end
+; No Pokémon with Strength and no prompt: activate it right away.
+	callasm .SetStrengthActive
+	playsound SFX_STRENGTH
+	jumptext StrengthActivatedText
 
-AskStrengthText:
-	text_far _AskStrengthText
+.SetStrengthActive:
+	ld hl, wBikeFlags
+	set BIKEFLAGS_STRENGTH_ACTIVE_F, [hl]
+	ret
+
+StrengthActivatedText:
+	text_far _StrengthActivatedText
 	text_end
 
 BouldersMoveText:
@@ -1088,10 +1091,6 @@ BouldersMayMoveText:
 	text_end
 
 TryStrengthOW:
-	ld d, STRENGTH
-	call CheckPartyMove
-	jr c, .nope
-
 	ld de, ENGINE_PLAINBADGE
 	call CheckEngineFlag
 	jr c, .nope
@@ -1398,6 +1397,7 @@ RockSmashScript:
 	callasm GetPartyNickname
 	writetext UseRockSmashText
 	closetext
+SmashRockNowScript:
 	special WaitSFX
 	playsound SFX_STRENGTH
 	earthquake 84
@@ -1422,39 +1422,16 @@ UseRockSmashText:
 	text_end
 
 AskRockSmashScript:
-	callasm HasRockSmash
-	ifequal 1, .no
-
-	opentext
-	writetext AskRockSmashText
-	yesorno
-	iftrue RockSmashScript
-	closetext
-	end
-.no
+; Interacting with a rock smashes it: no Pokémon with Rock Smash and no
+; prompt, once TM08 Rock Smash has been received.
+	checkevent EVENT_GOT_TM08_ROCK_SMASH
+	iftrue SmashRockNowScript
 	jumptext MaySmashText
 
 MaySmashText:
 	text_far _MaySmashText
 	text_end
 
-AskRockSmashText:
-	text_far _AskRockSmashText
-	text_end
-
-HasRockSmash:
-	ld d, ROCK_SMASH
-	call CheckPartyMove
-	jr nc, .yes
-; no
-	ld a, 1
-	jr .done
-.yes
-	xor a
-	jr .done
-.done
-	ld [wScriptVar], a
-	ret
 
 FishFunction:
 	ld a, e
@@ -1796,16 +1773,17 @@ GotOffBikeText:
 	text_end
 
 TryCutOW::
-	ld d, CUT
-	call CheckPartyMove
-	jr c, .cant_cut
-
+; Interacting with a tree cuts it down: no Pokémon with Cut and no prompt,
+; but the Hive Badge is still required.
 	ld de, ENGINE_HIVEBADGE
 	call CheckEngineFlag
 	jr c, .cant_cut
 
-	ld a, BANK(AskCutScript)
-	ld hl, AskCutScript
+	call CheckMapForSomethingToCut
+	jr c, .cant_cut
+
+	ld a, BANK(AutoCutScript)
+	ld hl, AutoCutScript
 	call CallScript
 	scf
 	ret
@@ -1817,29 +1795,10 @@ TryCutOW::
 	scf
 	ret
 
-AskCutScript:
-	opentext
-	writetext AskCutText
-	yesorno
-	iffalse .declined
-	callasm .CheckMap
-	iftrue Script_Cut
-.declined
-	closetext
+AutoCutScript:
+	reloadmappart
+	callasm CutDownTreeOrGrass
 	end
-
-.CheckMap:
-	xor a
-	ld [wScriptVar], a
-	call CheckMapForSomethingToCut
-	ret c
-	ld a, TRUE
-	ld [wScriptVar], a
-	ret
-
-AskCutText:
-	text_far _AskCutText
-	text_end
 
 CantCutScript:
 	jumptext CanCutText
