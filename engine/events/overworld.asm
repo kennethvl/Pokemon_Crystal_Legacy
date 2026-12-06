@@ -1259,6 +1259,7 @@ Script_MightyWhirlpool:
 	text_end
 
 Script_AutoWhirlpool:
+	callasm OpenFieldMoveNoTextbox
 	reloadmappart
 	callasm DisappearWhirlpool
 	closetext
@@ -1803,10 +1804,22 @@ TryCutOW::
 	ret
 
 AutoCutScript:
+	callasm OpenFieldMoveNoTextbox
 	reloadmappart
 	callasm CutDownTreeOrGrass
 	closetext ; restore the overworld font and sprites the cut animation replaced
 	end
+
+OpenFieldMoveNoTextbox:
+; Same as opentext, minus the text box: re-anchor the background map so the
+; closetext afterwards redraws the screen in the right place.
+	call ClearWindowData
+	farcall ReanchorBGMap_NoOAMUpdate
+	call _OpenAndCloseMenu_HDMATransferTilemapAndAttrmap
+	ld a, $90
+	ldh [hWY], a
+	call SafeUpdateSprites
+	ret
 
 CantCutScript:
 	jumptext CanCutText
