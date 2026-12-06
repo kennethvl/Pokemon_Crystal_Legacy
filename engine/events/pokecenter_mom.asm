@@ -156,6 +156,11 @@ PokecenterMomByeText:
 	const MOMSERVICE_MOVES
 
 MomServiceLoop:
+; Some services leave a full-screen menu backup on the window stack (the
+; move list's FadeToMenu is never popped). That's harmless once per
+; conversation, but this loop runs many services in one, so the window
+; stack is cleared before each pick; otherwise it overflows its 4 KB and
+; corrupts memory. Nothing else is on the stack while Mom's text is open.
 ; a = MOMSERVICE_*, hl = "which Pokémon" text, de = routine (this bank)
 ; run on each picked Pokémon, as party mon wCurPartyMon with its nickname
 ; in wStringBuffer1. Asks PARTY or BOX once, then keeps offering Pokémon
@@ -194,6 +199,7 @@ MomServiceLoop:
 	ld a, 1
 	ld [wPartyMenuCursor], a
 .party_loop
+	call ClearWindowData ; drop any menu backups left by the last service
 	ld b, PARTYMENUACTION_MOM_SERVICE
 	farcall SelectTradeOrDayCareMon
 	ret c
@@ -201,6 +207,7 @@ MomServiceLoop:
 	jr .party_loop
 
 .box
+	call ClearWindowData
 	ld a, [wCurBox]
 	ld [wMomPickBox], a
 	call MomPickBoxMon
@@ -210,6 +217,7 @@ MomServiceLoop:
 	call MomSwapInBoxMon
 	call .RunService
 	call MomFinishMon
+	call ClearWindowData ; drop any menu backups left by the last service
 	call MomPickBoxMon.Reenter
 	jr .box_loop
 
