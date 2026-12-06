@@ -37,12 +37,9 @@ SaveAfterLinkTrade:
 	ret
 
 ChangeBoxSaveGame:
+; Changing boxes saves automatically (no "data will be saved. OK?" prompt).
+; It still asks before overwriting a different player's save file.
 	push de
-	ld hl, ChangeBoxSaveText
-	call MenuTextbox
-	call YesNoBox
-	call ExitMenu
-	jr c, .refused
 	call AskOverwriteSaveFile
 	jr c, .refused
 	call PauseGameLogic
