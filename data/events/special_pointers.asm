@@ -51,7 +51,7 @@ SpecialsPointers::
 	add_special MomHyperTraining
 	add_special MomMaxStatExp
 	add_special MomMaxHappiness
-	add_special MomChangeDay
+	add_special MomChangeDayTime
 	add_special BankOfMom
 	add_special MagnetTrain
 	add_special NameRival

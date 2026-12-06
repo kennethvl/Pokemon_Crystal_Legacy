@@ -3,7 +3,7 @@
 ; - STAT EXP: max out every Stat Exp value
 ; - HAPPY:    max out happiness
 ; - MOVES:    relearn level-up moves, the base form's Egg moves and tutor moves
-; - SET DAY:  change the day of the week
+; - DAY/TIME: set the day of the week, hour and minute
 
 PokecenterMomScript::
 	faceplayer
@@ -62,7 +62,7 @@ PokecenterMomScript::
 	sjump .Menu
 
 .Day:
-	special MomChangeDay
+	special MomChangeDayTime
 	sjump .Menu
 
 .MenuHeader:
@@ -83,7 +83,7 @@ PokecenterMomScript::
 	db "STAT EXP@"
 	db "HAPPY@"
 	db "MOVES@"
-	db "SET DAY@"
+	db "DAY/TIME@"
 	db "CANCEL@"
 
 PokecenterMomGreetingText:
@@ -571,120 +571,27 @@ MomMaxHappiness::
 	line "adores you!"
 	prompt
 
-; Set the day of the week
+; Set the day and time
 
-MomChangeDay::
-; The weekday is (wStartDay + RTC day count) mod 7, so moving wStartDay
-; forward by 1-6 days changes it. Days only move forward, so daily events
-; see a new day.
-	call UpdateTime
-	call GetWeekday
-	ld [wMomOldDVs], a ; current weekday
-	call .LoadDayName
-	ld hl, .WhichDayText
+MomChangeDayTime::
+; Uses the Restart Clock picker (day, hour, minute), which re-bases the
+; game's day/hour/minute offsets against the cartridge clock.
+	ld hl, .IntroText
 	call PrintText
-	ld hl, .MenuHeader
-	call LoadMenuHeader
-	call _2DMenu
-	push af
-	call CloseWindow
-	pop af
-	ret c
-	cp SATURDAY + 2
-	ret nc
-	dec a ; SUNDAY-SATURDAY
-	ld b, a
-	ld a, [wMomOldDVs]
-	ld c, a
-	ld a, b
-	sub c
-	jr nc, .got_days
-	add 7
-.got_days
+	farcall MomSetClock
 	and a
-	jr nz, .change
-	ld a, b
-	call .LoadDayName
-	ld hl, .SameDayText
-	jp PrintText
-
-.change
-	ld c, a
-	ld a, [wStartDay]
-	add c
-; keep wStartDay small; 140 days is a whole number of weeks and the
-; game's day counters wrap at 140
-	cp 140
-	jr c, .no_wrap
-	sub 140
-.no_wrap
-	ld [wStartDay], a
+	ret nz ; cancelled
 	call UpdateTime
-	call GetWeekday
-	call .LoadDayName
-	ld hl, .ChangedText
+	call UpdateTimePals
+	ld hl, .DoneText
 	jp PrintText
 
-.LoadDayName:
-; copy the name of weekday a into wStringBuffer3
-	ld hl, .DayNames
-	call GetNthString
-	ld de, wStringBuffer3
-	ld bc, 10
-	jp CopyBytes
-
-.DayNames:
-	db "SUNDAY@"
-	db "MONDAY@"
-	db "TUESDAY@"
-	db "WEDNESDAY@"
-	db "THURSDAY@"
-	db "FRIDAY@"
-	db "SATURDAY@"
-
-.MenuHeader:
-	db MENU_BACKUP_TILES ; flags
-	menu_coords 0, 0, 13, 10
-	dw .MenuData
-	db 1 ; default option
-
-.MenuData:
-	db STATICMENU_CURSOR ; flags
-	dn 4, 2 ; rows, columns
-	db 5 ; spacing
-	dba .Text
-	dbw BANK(@), NULL
-
-.Text:
-	db "SUN@"
-	db "MON@"
-	db "TUE@"
-	db "WED@"
-	db "THU@"
-	db "FRI@"
-	db "SAT@"
-	db "CANCEL@"
-
-.WhichDayText:
-	text "Today is"
-	line "@"
-	text_ram wStringBuffer3
-	text "."
-
-	para "Which day would"
-	line "you like it to be?"
-	done
-
-.SameDayText:
-	text "It's already"
-	line "@"
-	text_ram wStringBuffer3
-	text "!"
+.IntroText:
+	text "Let's set the day"
+	line "and time, dear."
 	prompt
 
-.ChangedText:
-	text "There! It's now"
-	line "@"
-	text_ram wStringBuffer3
-	text "."
+.DoneText:
+	text "There! The clock"
+	line "is all set."
 	prompt

@@ -234,6 +234,27 @@ RestartClock:
 	ld [hl], e
 	ret
 
+MomSetClock::
+; Mom's DAY/TIME service: the same day/hour/minute picker, without the
+; "clock may be wrong" warning. Returns a = FALSE if the clock was set,
+; TRUE if cancelled.
+	ld hl, wOptions
+	ld a, [hl]
+	push af
+	set NO_TEXT_SCROLL, [hl]
+	call LoadStandardMenuHeader
+	call ClearTilemap
+	ld hl, RestartClock.ClockSetWithControlPadText
+	call PrintText
+	call RestartClock.SetClock
+	push af
+	call ExitMenu
+	pop af
+	pop bc
+	ld hl, wOptions
+	ld [hl], b
+	ret
+
 JPHourString: ; unreferenced
 	db "じ@" ; HR
 
