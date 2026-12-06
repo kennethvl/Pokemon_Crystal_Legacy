@@ -499,16 +499,9 @@ Text_MoveReminderNoMoves:
 ; Mom's Move Relearner (Pokémon Center): one list with every level-up move
 ; up to the current level, the base form's Egg moves, and the move tutor
 ; moves the species can learn.
-MomMoveReminder::
-	ld hl, .WhichMonText
-	call PrintText
-	farcall SelectMonFromParty
-	ret c
-
-	ld a, [wCurPartySpecies]
-	cp EGG
-	jr z, .egg
-
+MomMoveReminderSelected::
+; Called by MomMoveReminder (pokecenter_mom.asm) once a Pokémon is picked;
+; it's party mon wCurPartyMon (a boxed one is swapped in for the moment).
 	call GetMomRemindableMoves
 	jr z, .no_moves
 
@@ -531,25 +524,9 @@ MomMoveReminder::
 .done
 	jp ReturnToMapWithSpeechTextbox
 
-.egg
-	ld hl, .EggText
-	jp PrintText
-
 .no_moves
 	ld hl, .NoMovesText
 	jp PrintText
-
-.WhichMonText:
-	text "Which #MON"
-	line "should remember"
-	cont "a move?"
-	done
-
-.EggText:
-	text "That's an EGG!"
-	line "Let it hatch"
-	cont "first, dear."
-	prompt
 
 .NoMovesText:
 	text "There's nothing"

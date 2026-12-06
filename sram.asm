@@ -55,6 +55,19 @@ sLuckyNumberDay:: db
 sLuckyIDNumber::  dw
 
 
+SECTION "Mom Box Service", SRAM, BANK[0]
+
+; Mom's services on a boxed Pokémon: it is swapped into party slot 1 while
+; she works, with the real party mon 1 kept here.
+sMomBoxMode::        db ; TRUE while a box mon is swapped in
+sMomBoxIndex::       db
+sMomBoxSlot::        db
+sMomBackupSpecies::  db
+sMomBackupMon::      party_struct sMomBackupMon
+sMomBackupOT::       ds NAME_LENGTH
+sMomBackupNickname:: ds MON_NAME_LENGTH
+
+
 SECTION "Backup Save", SRAM
 
 sBackupOptions:: ds wOptionsEnd - wOptions
