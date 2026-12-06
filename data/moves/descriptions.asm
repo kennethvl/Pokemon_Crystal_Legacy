@@ -856,8 +856,8 @@ SporeDescription:
 	next "induces sleep.@"
 
 FlashDescription:
-	db   "Blinds the foe to"
-	next "reduce accuracy.@"
+	db   "An electric flash"
+	next "that cuts accuracy@"
 
 PsywaveDescription:
 	db   "An attack with"
