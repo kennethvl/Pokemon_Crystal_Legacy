@@ -56,6 +56,89 @@ ChangeBoxSaveGame:
 	pop de
 	ret
 
+AutoSwitchFullBox::
+; If the current box is full, switch to the next box with room (wrapping
+; around) and save, so the next wild Pokémon can still be caught.
+	ld a, BANK(sBoxCount)
+	call OpenSRAM
+	ld a, [sBoxCount]
+	call CloseSRAM
+	cp MONS_PER_BOX
+	ret c
+
+	ld a, [wCurBox]
+	ld e, a
+	ld c, NUM_BOXES - 1
+.find
+	inc e
+	ld a, e
+	cp NUM_BOXES
+	jr c, .in_range
+	ld e, 0
+.in_range
+	call .GetBoxCount
+	cp MONS_PER_BOX
+	jr c, .found
+	dec c
+	jr nz, .find
+	ld hl, .AllFullText
+	jp PrintText
+
+.found
+; name of box e -> wStringBuffer3
+	push de
+	ld a, e
+	ld hl, wBoxNames
+	ld bc, BOX_NAME_LENGTH
+	call AddNTimes
+	ld de, wStringBuffer3
+	ld bc, BOX_NAME_LENGTH
+	call CopyBytes
+	ld hl, .SwitchText
+	call PrintText
+	pop de
+	jp ChangeBoxSaveGame ; e = new box
+
+.GetBoxCount:
+; a = number of Pokémon in (non-current) box e
+	push bc
+	push de
+	ld a, [wCurBox]
+	push af
+	ld a, e
+	ld [wCurBox], a
+	call GetBoxAddress ; a = bank, de = box start
+	pop bc
+	push af
+	ld a, b
+	ld [wCurBox], a
+	pop af
+	call OpenSRAM
+	ld a, [de]
+	call CloseSRAM
+	pop de
+	pop bc
+	ret
+
+.SwitchText:
+	text "The #MON BOX is"
+	line "full! Switching to"
+	cont "@"
+	text_ram wStringBuffer3
+	text "."
+	prompt
+
+.AllFullText:
+	text "All #MON BOXES"
+	line "are full!"
+	prompt
+
+Script_AutoSwitchFullBox::
+	opentext
+	special AutoSwitchFullBox
+	closetext
+	end
+
 Link_SaveGame:
 	call AskOverwriteSaveFile
 	jr c, .refused

@@ -52,6 +52,7 @@ SpecialsPointers::
 	add_special MomMaxStatExp
 	add_special MomMaxHappiness
 	add_special MomChangeDayTime
+	add_special AutoSwitchFullBox
 	add_special BankOfMom
 	add_special MagnetTrain
 	add_special NameRival

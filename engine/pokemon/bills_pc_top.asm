@@ -3,6 +3,7 @@ _BillsPC:
 	ret c
 	call .LogIn
 	call .UseBillsPC
+	farcall AutoSwitchFullBox ; don't leave the current box full
 	jp .LogOut
 
 .CheckCanUsePC:

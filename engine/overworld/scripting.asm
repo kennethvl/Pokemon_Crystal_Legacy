@@ -1197,8 +1197,10 @@ Script_reloadmapafterbattle:
 	ld a, [wBattleResult]
 	bit BATTLERESULT_BOX_FULL, a
 	jr z, .done
-	ld b, BANK(Script_SpecialBillCall)
-	ld de, Script_SpecialBillCall
+; the catch filled the box: move on to the next box with room (and save)
+; instead of Bill calling to say it's full
+	ld b, BANK(Script_AutoSwitchFullBox)
+	ld de, Script_AutoSwitchFullBox
 	farcall LoadScriptBDE
 .done
 	jp Script_reloadmap
