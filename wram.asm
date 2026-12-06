@@ -3623,6 +3623,11 @@ wLevelBeforeBattleLevelUp:: ds PARTY_LENGTH
 ; Town Map fly: spawn point + 1 picked on the Pokégear map card, or 0
 wTownMapFlySpawn:: db
 
+; Start menu scrolling: index of the first item shown, and the largest
+; valid value (0 when every item fits on screen)
+wStartMenuScroll:: db
+wStartMenuScrollMax:: db
+
 
 SECTION "Mart Data", WRAM0
 
