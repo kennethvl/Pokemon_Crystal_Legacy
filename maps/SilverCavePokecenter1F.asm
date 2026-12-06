@@ -27,6 +27,9 @@ SilverCavePokecenter1FGrannyText:
 	line "anywhere…"
 	done
 
+SilverCavePokecenter1FMomScript:
+	jumpstd PokecenterMomScript
+
 SilverCavePokecenter1F_MapEvents:
 	db 0, 0 ; filler
 
@@ -42,3 +45,4 @@ SilverCavePokecenter1F_MapEvents:
 	def_object_events
 	object_event  3,  1, SPRITE_NURSE, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, SilverCavePokecenter1FNurseScript, -1
 	object_event  1,  5, SPRITE_GRANNY, SPRITEMOVEDATA_STANDING_LEFT, 2, 1, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, SilverCavePokecenter1FGrannyScript, -1
+	object_event  4,  1, SPRITE_MOM, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, SilverCavePokecenter1FMomScript, -1

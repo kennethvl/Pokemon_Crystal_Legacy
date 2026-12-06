@@ -496,3 +496,234 @@ Text_MoveReminderNoMon:
 Text_MoveReminderNoMoves:
 	text_far _MoveReminderNoMoves
     text_end
+; Mom's Move Relearner (Pokémon Center): one list with every level-up move
+; up to the current level, the base form's Egg moves, and the move tutor
+; moves the species can learn.
+MomMoveReminder::
+	ld hl, .WhichMonText
+	call PrintText
+	farcall SelectMonFromParty
+	ret c
+
+	ld a, [wCurPartySpecies]
+	cp EGG
+	jr z, .egg
+
+	call GetMomRemindableMoves
+	jr z, .no_moves
+
+	ld hl, Text_MoveReminderWhichMove
+	call PrintText
+	call JoyWaitAorB
+
+	call ChooseMoveToLearn
+	jr c, .done
+
+	ld a, [wMenuSelection]
+	ld [wTempByteValue], a
+	call GetMoveName
+	ld hl, wStringBuffer1
+	ld de, wStringBuffer2
+	ld bc, wStringBuffer2 - wStringBuffer1
+	call CopyBytes
+	ld b, 0
+	predef LearnMove
+.done
+	jp ReturnToMapWithSpeechTextbox
+
+.egg
+	ld hl, .EggText
+	jp PrintText
+
+.no_moves
+	ld hl, .NoMovesText
+	jp PrintText
+
+.WhichMonText:
+	text "Which #MON"
+	line "should remember"
+	cont "a move?"
+	done
+
+.EggText:
+	text "That's an EGG!"
+	line "Let it hatch"
+	cont "first, dear."
+	prompt
+
+.NoMovesText:
+	text "There's nothing"
+	line "new for it to"
+	cont "learn right now."
+	prompt
+
+GetMomRemindableMoves:
+; Returns z if no moves can be reminded.
+	ld a, MON_SPECIES
+	call GetPartyParamLocation
+	ld a, [hl]
+	ld [wCurPartySpecies], a
+	ld a, MON_LEVEL
+	call GetPartyParamLocation
+	ld a, [hl]
+	ld [wCurPartyLevel], a
+
+	ld hl, wd002
+	xor a
+	ld [hli], a
+	ld [hl], -1
+
+	call .LevelUpMoves
+	call .EggMoves
+	call .TutorMoves
+
+	ld a, [wd002]
+	and a
+	ret
+
+.LevelUpMoves:
+	ld a, [wCurPartySpecies]
+	call MomGetEvosAttacksPointer
+	call MomSkipEvolutions
+.level_loop
+	ld a, BANK("Evolutions and Attacks")
+	call GetFarByte
+	inc hl
+	and a
+	ret z
+	ld b, a
+	ld a, BANK("Evolutions and Attacks")
+	call GetFarByte
+	inc hl
+	ld c, a
+	ld a, [wCurPartyLevel]
+	cp b
+	jr c, .level_loop ; learned at a higher level
+	call MomAppendRemindMove
+	jr .level_loop
+
+.EggMoves:
+; Only base forms have Egg moves, so use the earliest pre-evolution.
+	ld a, [wCurPartySpecies]
+	call MomGetBaseSpecies
+	dec a
+	ld c, a
+	ld b, 0
+	ld hl, EggMovePointers
+	add hl, bc
+	add hl, bc
+	ld a, BANK(EggMovePointers)
+	call GetFarWord
+.egg_loop
+	ld a, BANK("Egg Moves")
+	call GetFarByte
+	inc hl
+	cp -1
+	ret z
+	ld c, a
+	call MomAppendRemindMove
+	jr .egg_loop
+
+.TutorMoves:
+	ld hl, TMHMMoves + NUM_TMS + NUM_HMS
+.tutor_loop
+	ld a, BANK(TMHMMoves)
+	call GetFarByte
+	inc hl
+	and a
+	ret z
+	ld [wPutativeTMHMMove], a
+	push hl
+	farcall CanLearnTMHMMove
+	pop hl
+	ld a, c
+	and a
+	jr z, .tutor_loop
+	ld a, [wPutativeTMHMMove]
+	ld c, a
+	call MomAppendRemindMove
+	jr .tutor_loop
+
+MomAppendRemindMove:
+; Add move c to the list at wd002 unless it's already there or known.
+; Preserves hl.
+	call CheckAlreadyInList
+	ret c
+	call CheckPokemonAlreadyKnowsMove
+	ret c
+	push hl
+	ld hl, wd002
+	ld a, [hl]
+	inc [hl]
+	inc a
+	ld e, a
+	ld d, 0
+	add hl, de
+	ld [hl], c
+	inc hl
+	ld [hl], -1
+	pop hl
+	ret
+
+MomGetEvosAttacksPointer:
+; hl = EvosAttacks entry of species a
+	dec a
+	ld c, a
+	ld b, 0
+	ld hl, EvosAttacksPointers
+	add hl, bc
+	add hl, bc
+	ld a, BANK(EvosAttacksPointers)
+	jp GetFarWord
+
+MomSkipEvolutions:
+; Advance hl past the evolution entries.
+	ld a, BANK("Evolutions and Attacks")
+	call GetFarByte
+	inc hl
+	and a
+	ret z
+	cp EVOLVE_STAT
+	jr nz, .not_stat
+	inc hl
+.not_stat
+	inc hl
+	inc hl
+	jr MomSkipEvolutions
+
+MomGetBaseSpecies:
+; a = species -> a = its earliest pre-evolution
+.again
+	ld d, a
+	ld e, 1
+.species_loop
+	push de
+	ld a, e
+	call MomGetEvosAttacksPointer
+	pop de
+.evo_loop
+	ld a, BANK("Evolutions and Attacks")
+	call GetFarByte
+	inc hl
+	and a
+	jr z, .next_species
+	cp EVOLVE_STAT
+	jr nz, .not_stat
+	inc hl
+.not_stat
+	inc hl
+	ld a, BANK("Evolutions and Attacks")
+	call GetFarByte
+	inc hl
+	cp d
+	jr nz, .evo_loop
+	ld a, e ; e evolves into d
+	jr .again
+
+.next_species
+	inc e
+	ld a, e
+	cp NUM_POKEMON + 1
+	jr c, .species_loop
+	ld a, d
+	ret

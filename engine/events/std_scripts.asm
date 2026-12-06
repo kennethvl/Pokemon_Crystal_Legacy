@@ -57,6 +57,7 @@ StdScripts::
 	add_stdscript GameCornerCoinVendorScript
 	add_stdscript HappinessCheckScript
 	add_stdscript KantoLevelCapUpdateScript
+	add_stdscript PokecenterMomScript
 
 PokecenterNurseScript:
 	checktime MORN

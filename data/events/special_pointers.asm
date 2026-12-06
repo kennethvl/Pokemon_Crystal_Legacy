@@ -47,6 +47,11 @@ SpecialsPointers::
 	add_special MoveDeletion
 	add_special MoveReminder
 	add_special EggMoveReminder
+	add_special MomMoveReminder
+	add_special MomHyperTraining
+	add_special MomMaxStatExp
+	add_special MomMaxHappiness
+	add_special MomChangeDay
 	add_special BankOfMom
 	add_special MagnetTrain
 	add_special NameRival

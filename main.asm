@@ -718,3 +718,7 @@ SECTION "Stadium 2 Checksums", ROMX[$7DE0], BANK[$7F]
 SECTION "Battle Weather Images", ROMX
 
 INCLUDE "gfx/weather_images.asm"
+
+SECTION "Pokecenter Mom", ROMX
+
+INCLUDE "engine/events/pokecenter_mom.asm"
