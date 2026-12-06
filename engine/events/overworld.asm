@@ -1261,6 +1261,7 @@ Script_MightyWhirlpool:
 Script_AutoWhirlpool:
 	reloadmappart
 	callasm DisappearWhirlpool
+	closetext
 	end
 
 HeadbuttFunction:
@@ -1804,6 +1805,7 @@ TryCutOW::
 AutoCutScript:
 	reloadmappart
 	callasm CutDownTreeOrGrass
+	closetext ; restore the overworld font and sprites the cut animation replaced
 	end
 
 CantCutScript:
