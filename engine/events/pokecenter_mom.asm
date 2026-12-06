@@ -5,6 +5,21 @@
 ; - MOVES:    relearn level-up moves, the base form's Egg moves and tutor moves
 ; - DAY/TIME: set the day of the week, hour and minute
 
+; Box layout (same for the active box sBox and the stored boxes)
+MOMBOX_SPECIES EQU 1
+MOMBOX_MONS    EQU MOMBOX_SPECIES + MONS_PER_BOX + 1
+MOMBOX_OTS     EQU MOMBOX_MONS + MONS_PER_BOX * BOXMON_STRUCT_LENGTH
+MOMBOX_NICKS   EQU MOMBOX_OTS + MONS_PER_BOX * NAME_LENGTH
+
+; picker scratch: box index, slot index, number to print
+wMomPickBox  EQUS "wStringBuffer5"
+wMomPickSlot EQUS "(wStringBuffer5 + 1)"
+wMomPickNum  EQUS "(wStringBuffer5 + 2)"
+wMomTmpService EQUS "(wStringBuffer5 + 3)"
+wMomTmpRatio   EQUS "(wStringBuffer5 + 4)"
+wMomTmpShiny   EQUS "(wStringBuffer5 + 5)"
+wMomTmpFemale  EQUS "(wStringBuffer5 + 6)"
+
 PokecenterMomScript::
 	faceplayer
 	opentext
@@ -133,15 +148,29 @@ PokecenterMomByeText:
 	cont "call me!"
 	done
 
-; Common start for the per-Pokémon services: print hl, then pick a Pokémon
-; from the party or from any PC box. A boxed Pokémon is swapped into party
-; slot 1 while Mom works on it; MomFinishMon puts everything back.
-; Returns carry if cancelled, or (after explaining) for an Egg.
-; Callers must always end with MomFinishMon.
-MomSelectMon:
+; Mom's per-Pokémon services
+	const_def 1
+	const MOMSERVICE_MAX_DVS
+	const MOMSERVICE_STAT_EXP
+	const MOMSERVICE_HAPPY
+	const MOMSERVICE_MOVES
+
+MomServiceLoop:
+; a = MOMSERVICE_*, hl = "which Pokémon" text, de = routine (this bank)
+; run on each picked Pokémon, as party mon wCurPartyMon with its nickname
+; in wStringBuffer1. Asks PARTY or BOX once, then keeps offering Pokémon
+; from the same place (cursor on the last one) until the player backs out.
+; A boxed Pokémon is swapped into party slot 1 while the routine runs.
 	push hl
-	ld a, BANK(sMomBoxMode)
+	push af
+	ld a, BANK(sMomService)
 	call OpenSRAM
+	pop af
+	ld [sMomService], a
+	ld a, e
+	ld [sMomServiceRoutine], a
+	ld a, d
+	ld [sMomServiceRoutine + 1], a
 	xor a
 	ld [sMomBoxMode], a
 	call CloseSRAM
@@ -159,35 +188,50 @@ MomSelectMon:
 	jr z, .party
 	cp 2
 	jr z, .box
-	scf
 	ret
 
 .party
-	farcall SelectMonFromParty
+	ld a, 1
+	ld [wPartyMenuCursor], a
+.party_loop
+	ld b, PARTYMENUACTION_MOM_SERVICE
+	farcall SelectTradeOrDayCareMon
 	ret c
-	jr .got_mon
+	call .RunService
+	jr .party_loop
 
 .box
+	ld a, [wCurBox]
+	ld [wMomPickBox], a
 	call MomPickBoxMon
+.box_loop
 	call ReturnToMapWithSpeechTextbox
 	ret c
 	call MomSwapInBoxMon
+	call .RunService
+	call MomFinishMon
+	call MomPickBoxMon.Reenter
+	jr .box_loop
 
-.got_mon
+.RunService:
 	ld a, [wCurPartySpecies]
 	cp EGG
 	jr z, .egg
 	call GetCurNickname
 	xor a ; PARTYMON
 	ld [wMonType], a
-	and a
-	ret
+	ld a, BANK(sMomServiceRoutine)
+	call OpenSRAM
+	ld a, [sMomServiceRoutine]
+	ld l, a
+	ld a, [sMomServiceRoutine + 1]
+	ld h, a
+	call CloseSRAM
+	jp hl
 
 .egg
 	ld hl, .EggText
-	call PrintText
-	scf
-	ret
+	jp PrintText
 
 .EggText:
 	text "That's an EGG!"
@@ -208,16 +252,159 @@ MomSelectMon:
 	db "BOX@"
 	db "CANCEL@"
 
-; Box layout (same for the active box sBox and the stored boxes)
-MOMBOX_SPECIES EQU 1
-MOMBOX_MONS    EQU MOMBOX_SPECIES + MONS_PER_BOX + 1
-MOMBOX_OTS     EQU MOMBOX_MONS + MONS_PER_BOX * BOXMON_STRUCT_LENGTH
-MOMBOX_NICKS   EQU MOMBOX_OTS + MONS_PER_BOX * NAME_LENGTH
+MomGetService:
+; a = MOMSERVICE_* being offered
+	ld a, BANK(sMomService)
+	call OpenSRAM
+	ld a, [sMomService]
+	jp CloseSRAM
 
-; picker scratch: box index, slot index, number to print
-wMomPickBox  EQUS "wStringBuffer5"
-wMomPickSlot EQUS "(wStringBuffer5 + 1)"
-wMomPickNum  EQUS "(wStringBuffer5 + 2)"
+MomIsServiceDone::
+; de = party mon struct (WRAM) -> carry if the current service can't
+; improve it any further
+	call MomGetService
+	ld c, a
+	; fallthrough
+
+MomIsServiceDoneC:
+; de = mon struct (WRAM or open SRAM), c = MOMSERVICE_* -> carry if done
+	ld a, c
+	cp MOMSERVICE_STAT_EXP
+	jr z, .stat_exp
+	cp MOMSERVICE_HAPPY
+	jr z, .happy
+	cp MOMSERVICE_MAX_DVS
+	jr z, .dvs
+.no
+	and a
+	ret
+
+.yes
+	scf
+	ret
+
+.happy
+	ld hl, MON_HAPPINESS
+	add hl, de
+	ld a, [hl]
+	inc a
+	jr z, .yes
+	jr .no
+
+.stat_exp
+	ld hl, MON_STAT_EXP
+	add hl, de
+	ld b, NUM_EXP_STATS * 2
+.stat_exp_loop
+	ld a, [hli]
+	inc a
+	jr nz, .no
+	dec b
+	jr nz, .stat_exp_loop
+	jr .yes
+
+.dvs
+; Done when every DV is where MAX DVs (ALL) would put it: 15, except that
+; a shiny keeps Defense/Speed/Special at 10 and a female keeps Attack low
+; enough to stay female (and a shiny's Attack keeps its shiny bit).
+	ld a, [de] ; species
+	cp UNOWN
+	jr z, .no
+	push de
+	dec a
+	ld hl, BaseData + BASE_GENDER
+	ld bc, BASE_DATA_SIZE
+	call AddNTimes
+	ld a, BANK(BaseData)
+	call GetFarByte
+	ld [wMomTmpRatio], a
+	pop de
+	ld hl, MON_DVS
+	add hl, de
+	ld a, [hli]
+	ld d, a ; Attack | Defense
+	ld e, [hl] ; Speed | Special
+
+	ld b, $ff ; target Speed | Special
+	ld c, $0f ; target Defense
+	xor a
+	ld [wMomTmpShiny], a
+	bit SHINY_ATK_BIT, d
+	jr z, .got_shiny
+	ld a, d
+	and $0f
+	cp SHINY_DEF_VAL
+	jr nz, .got_shiny
+	ld a, e
+	cp SHINY_SPD_VAL << 4 | SHINY_SPC_VAL
+	jr nz, .got_shiny
+	ld b, SHINY_SPD_VAL << 4 | SHINY_SPC_VAL
+	ld c, SHINY_DEF_VAL
+	ld a, TRUE
+	ld [wMomTmpShiny], a
+.got_shiny
+
+	xor a
+	ld [wMomTmpFemale], a
+	ld a, [wMomTmpRatio]
+	cp GENDER_UNKNOWN
+	jr z, .got_gender
+	and a ; GENDER_F0
+	jr z, .got_gender
+	cp GENDER_F100
+	jr z, .got_gender
+	ld h, a
+	ld a, d
+	and $f0
+	ld l, a
+	ld a, e
+	swap a
+	and $0f
+	or l ; gender value: female if <= ratio
+	cp h
+	jr z, .female
+	jr nc, .got_gender
+.female
+	ld a, TRUE
+	ld [wMomTmpFemale], a
+.got_gender
+
+	ld h, $f0 ; target Attack << 4
+.atk_loop
+	ld a, [wMomTmpFemale]
+	and a
+	jr z, .atk_gender_ok
+	ld a, b
+	swap a
+	and $0f
+	or h
+	ld l, a
+	ld a, [wMomTmpRatio]
+	cp l
+	jr c, .lower
+.atk_gender_ok
+	ld a, [wMomTmpShiny]
+	and a
+	jr z, .atk_ok
+	bit SHINY_ATK_BIT, h
+	jr nz, .atk_ok
+.lower
+	ld a, h
+	and a
+	jr z, .atk_ok
+	sub $10
+	ld h, a
+	jr .atk_loop
+.atk_ok
+	ld a, h
+	or c
+	cp d
+	jp nz, .no
+	ld a, e
+	cp b
+	jp nz, .no
+	scf
+	ret
 
 MomGetBoxBase:
 ; a = box index -> b = SRAM bank, hl = start of that box's data
@@ -264,7 +451,8 @@ MomGetBoxMonField:
 	ret
 
 MomPickBoxMon:
-; Pick a box, then a Pokémon in it. Returns carry if cancelled.
+; Pick a box (cursor starts on box wMomPickBox), then a Pokémon in it.
+; Returns carry if cancelled.
 	farcall BlankScreen
 .pick_box
 	ld hl, wd002
@@ -279,13 +467,17 @@ MomPickBoxMon:
 	cp NUM_BOXES + 1
 	jr c, .fill_boxes
 	ld [hl], -1
+	ld a, [wMomPickBox]
 	ld hl, .BoxMenuHeader
 	call .RunMenu
 	ret c
 	dec a
 	ld [wMomPickBox], a
+	xor a
+	ld [wMomPickSlot], a
 
 ; list the box's Pokémon
+.pick_mon
 	ld a, [wMomPickBox]
 	call MomGetBoxBase
 	ld a, b
@@ -306,6 +498,7 @@ MomPickBoxMon:
 	cp b
 	jr c, .fill_mons
 	ld [hl], -1
+	ld a, [wMomPickSlot]
 	ld hl, .MonMenuHeader
 	call .RunMenu
 	jr c, .pick_box
@@ -314,11 +507,27 @@ MomPickBoxMon:
 	and a
 	ret
 
+.Reenter:
+; Back to the Pokémon list of box wMomPickBox, cursor on wMomPickSlot.
+	farcall BlankScreen
+	jr .pick_mon
+
 .RunMenu:
-; hl = menu header; returns carry on cancel, else a = selection
+; hl = menu header, a = index (from 0) to put the cursor on;
+; returns carry on cancel, else a = selection
+	push af
 	call CopyMenuHeader
-	xor a
+	pop af
+	ld b, 0 ; scroll
+	cp 8 ; rows
+	jr c, .got_scroll
+	sub 8 - 1
+	ld b, a
+	ld a, 8 - 1
+.got_scroll
+	inc a
 	ld [wMenuCursorPosition], a
+	ld a, b
 	ld [wMenuScrollPosition], a
 	hlcoord 0, 0
 	lb bc, SCREEN_HEIGHT, SCREEN_WIDTH
@@ -420,7 +629,47 @@ MomPickBoxMon:
 	jp PlaceString
 
 .PrintMonLevel:
+; "DONE" if the current service can't improve it further, else its level
 	push de
+	call MomGetService
+	ld [wMomTmpService], a
+	ld a, [wMenuSelection]
+	dec a
+	ld c, a
+	ld a, [wMomPickBox]
+	ld de, MOMBOX_SPECIES
+	ld l, 1
+	call MomGetBoxMonField
+	ld a, b
+	call OpenSRAM
+	ld a, [hl]
+	call CloseSRAM
+	cp EGG
+	jr z, .print_level
+	ld a, [wMenuSelection]
+	dec a
+	ld c, a
+	ld a, [wMomPickBox]
+	ld de, MOMBOX_MONS
+	ld l, BOXMON_STRUCT_LENGTH
+	call MomGetBoxMonField
+	ld a, b
+	call OpenSRAM
+	ld d, h
+	ld e, l
+	ld a, [wMomTmpService]
+	ld c, a
+	call MomIsServiceDoneC
+	call CloseSRAM
+	jr nc, .print_level
+	pop hl
+	ld de, .DoneString
+	jp PlaceString
+
+.DoneString:
+	db "DONE@"
+
+.print_level
 	ld a, [wMenuSelection]
 	dec a
 	ld c, a
@@ -665,13 +914,12 @@ MOMDV_SPECIAL EQU 4
 MOMDV_ALL EQU 5
 
 MomHyperTraining::
-	call .Service
-	jp MomFinishMon
+	ld a, MOMSERVICE_MAX_DVS
+	ld hl, .WhichMonText
+	ld de, .Service
+	jp MomServiceLoop
 
 .Service:
-	ld hl, .WhichMonText
-	call MomSelectMon
-	ret c
 	ld a, [wCurPartySpecies]
 	cp UNOWN
 	jr nz, .not_unown
@@ -917,11 +1165,14 @@ MomAlreadyMaxedText:
 ; Move Relearner (the list and learning live in move_reminder.asm)
 
 MomMoveReminder::
+	ld a, MOMSERVICE_MOVES
 	ld hl, .WhichMonText
-	call MomSelectMon
-	jp c, MomFinishMon
+	ld de, .Service
+	jp MomServiceLoop
+
+.Service:
 	farcall MomMoveReminderSelected
-	jp MomFinishMon
+	ret
 
 .WhichMonText:
 	text "Which #MON"
@@ -932,13 +1183,12 @@ MomMoveReminder::
 ; Max Stat Exp
 
 MomMaxStatExp::
-	call .Service
-	jp MomFinishMon
+	ld a, MOMSERVICE_STAT_EXP
+	ld hl, .WhichMonText
+	ld de, .Service
+	jp MomServiceLoop
 
 .Service:
-	ld hl, .WhichMonText
-	call MomSelectMon
-	ret c
 	ld a, MON_STAT_EXP
 	call GetPartyParamLocation
 	ld b, NUM_EXP_STATS * 2
@@ -980,13 +1230,12 @@ MomMaxStatExp::
 ; Max happiness
 
 MomMaxHappiness::
-	call .Service
-	jp MomFinishMon
+	ld a, MOMSERVICE_HAPPY
+	ld hl, .WhichMonText
+	ld de, .Service
+	jp MomServiceLoop
 
 .Service:
-	ld hl, .WhichMonText
-	call MomSelectMon
-	ret c
 	ld a, MON_HAPPINESS
 	call GetPartyParamLocation
 	ld a, [hl]

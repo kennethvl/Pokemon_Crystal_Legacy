@@ -77,6 +77,7 @@ WritePartyMenuTilemap:
 	dw PlacePartyMonEvoStoneCompatibility
 	dw PlacePartyMonGender
 	dw PlacePartyMonMobileBattleSelection
+	dw PlacePartyMonMomDone
 
 PlacePartyNicknames:
 	hlcoord 3, 1
@@ -345,6 +346,44 @@ PlacePartyMonTMHMCompatibility:
 
 .string_not_able
 	db "NOT ABLE@"
+
+PlacePartyMonMomDone:
+; "DONE" next to Pokémon that Mom's current service can't improve further
+	ld a, [wPartyCount]
+	and a
+	ret z
+	ld b, 0
+	hlcoord 12, 2
+.loop
+	push bc
+	push hl
+	call PartyMenuCheckEgg
+	jr z, .next
+	push hl
+	ld a, b
+	ld hl, wPartyMon1
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
+	ld d, h
+	ld e, l
+	farcall MomIsServiceDone
+	pop hl
+	jr nc, .next
+	ld de, .DoneString
+	call PlaceString
+.next
+	pop hl
+	ld de, SCREEN_WIDTH * 2
+	add hl, de
+	pop bc
+	inc b
+	ld a, [wPartyCount]
+	cp b
+	jr nz, .loop
+	ret
+
+.DoneString:
+	db "DONE@"
 
 PlacePartyMonEvoStoneCompatibility:
 	ld a, [wPartyCount]
@@ -746,6 +785,8 @@ PartyMenuStrings:
 	dw ChooseAMonString ; Probably used to be ChooseAFemalePKMNString
 	dw ChooseAMonString ; Probably used to be ChooseAMalePKMNString
 	dw ToWhichPKMNString
+	dw ChooseAMonString ; PARTYMENUACTION_MOBILE
+	dw ChooseAMonString ; PARTYMENUACTION_MOM_SERVICE
 
 ChooseAMonString:
 	db "Choose a #MON.@"

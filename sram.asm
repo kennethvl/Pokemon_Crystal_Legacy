@@ -60,6 +60,8 @@ SECTION "Mom Box Service", SRAM, BANK[0]
 ; Mom's services on a boxed Pokémon: it is swapped into party slot 1 while
 ; she works, with the real party mon 1 kept here.
 sMomBoxMode::        db ; TRUE while a box mon is swapped in
+sMomService::        db ; MOMSERVICE_* being offered
+sMomServiceRoutine:: dw ; routine run on each picked Pokémon
 sMomBoxIndex::       db
 sMomBoxSlot::        db
 sMomBackupSpecies::  db
