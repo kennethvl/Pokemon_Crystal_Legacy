@@ -142,12 +142,14 @@ StepHappiness::
 DayCareStep::
 ; Raise the experience of Day-Care Pokémon every step cycle.
 
+	; Load the level cap first: both Day-Care checks below compare against b.
+	ld a, [wLevelCap]
+	ld b, a
+
 	ld a, [wDayCareMan]
 	bit DAYCAREMAN_HAS_MON_F, a
 	jr z, .day_care_lady
 
-	ld a, [wLevelCap]
-	ld b, a
 	ld a, [wBreedMon1Level] ; level
 	cp b
 	jr nc, .day_care_lady
