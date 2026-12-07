@@ -62,12 +62,13 @@ CheckBreedmonCompatibility:
 	cp b
 	ld c, 254
 	jr z, .compare_ids
-	; Pairs with Ditto are as compatible as two of the same species.
+	; Pairs with Ditto always get the highest egg chance,
+	; even when both share a trainer ID.
 	cp DITTO
-	jr z, .compare_ids
+	jr z, .done
 	ld a, b
 	cp DITTO
-	jr z, .compare_ids
+	jr z, .done
 	ld c, 128
 .compare_ids
 	; Speed up
