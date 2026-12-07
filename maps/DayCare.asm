@@ -9,15 +9,9 @@ DayCare_MapScripts:
 	callback MAPCALLBACK_OBJECTS, .EggCheckCallback
 
 .EggCheckCallback:
-	checkflag ENGINE_DAY_CARE_MAN_HAS_EGG
-	iftrue .PutDayCareManOutside
+; Instant eggs: Grandpa always stays inside and hands out eggs here.
 	clearevent EVENT_DAY_CARE_MAN_IN_DAY_CARE
 	setevent EVENT_DAY_CARE_MAN_ON_ROUTE_34
-	endcallback
-
-.PutDayCareManOutside:
-	setevent EVENT_DAY_CARE_MAN_IN_DAY_CARE
-	clearevent EVENT_DAY_CARE_MAN_ON_ROUTE_34
 	endcallback
 
 DayCareManScript_Inside:
@@ -49,6 +43,7 @@ DayCareManScript_Inside:
 	end
 
 .AlreadyHaveOddEgg:
+	special DayCareManOfferEgg
 	special DayCareMan
 	waitbutton
 	closetext
@@ -57,26 +52,13 @@ DayCareManScript_Inside:
 DayCareLadyScript:
 	faceplayer
 	opentext
-	checkflag ENGINE_DAY_CARE_MAN_HAS_EGG
-	iftrue .HusbandWasLookingForYou
 	special DayCareLady
-	waitbutton
-	closetext
-	end
-
-.HusbandWasLookingForYou:
-	writetext Text_GrampsLookingForYou
 	waitbutton
 	closetext
 	end
 
 DayCareBookshelf:
 	jumpstd DifficultBookshelfScript
-
-Text_GrampsLookingForYou:
-	text "Gramps was looking"
-	line "for you."
-	done
 
 Text_DayCareManTalksAboutEggTicket: ; unreferenced
 	text "I'm the DAY-CARE"

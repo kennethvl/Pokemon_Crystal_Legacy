@@ -44,6 +44,7 @@ SpecialsPointers::
 	add_special DayCareMan
 	add_special DayCareLady
 	add_special DayCareManOutside
+	add_special DayCareManOfferEgg
 	add_special MoveDeletion
 	add_special MoveReminder
 	add_special EggMoveReminder

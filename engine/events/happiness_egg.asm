@@ -190,38 +190,6 @@ DayCareStep::
 	ld [hl], a
 
 .check_egg
-	ld hl, wDayCareMan
-	bit DAYCAREMAN_MONS_COMPATIBLE_F, [hl]
-	ret z
-	ld hl, wStepsToEgg
-	dec [hl]
-	ret nz
-
-	; next egg roll after 1-128 steps (half of vanilla's 1-256)
-	call Random
-	and $7f
-	inc a
-	ld [hl], a
-	callfar CheckBreedmonCompatibility
-	ld a, [wBreedingCompatibility]
-	cp 230
-	ld b, 31 percent + 1
-	jr nc, .okay
-	ld a, [wBreedingCompatibility]
-	cp 170
-	ld b, 16 percent
-	jr nc, .okay
-	ld a, [wBreedingCompatibility]
-	cp 110
-	ld b, 12 percent
-	jr nc, .okay
-	ld b, 4 percent
-
-.okay
-	call Random
-	cp b
-	ret nc
-	ld hl, wDayCareMan
-	res DAYCAREMAN_MONS_COMPATIBLE_F, [hl]
-	set DAYCAREMAN_HAS_EGG_F, [hl]
+; Instant eggs: no step-based egg roll. Grandpa makes an egg whenever
+; you talk to him (DayCareManOfferEgg).
 	ret

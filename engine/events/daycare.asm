@@ -393,6 +393,71 @@ PrintDayCareText:
 	text_far _CantAcceptFaintedMonText
 	text_end
 
+DayCareManOfferEgg:
+; Instant eggs: whenever the two Day-Care Pokemon can breed, Grandpa has an
+; EGG for you, and he makes a fresh one every time you talk to him.
+; Compatibility is checked again each time, so it never goes stale.
+	ld hl, wDayCareMan
+	res DAYCAREMAN_HAS_EGG_F, [hl] ; eggs no longer wait outside on Route 34
+	res DAYCAREMAN_MONS_COMPATIBLE_F, [hl]
+	call DayCare_InitBreeding ; sets MONS_COMPATIBLE and makes an egg if they can breed
+	ld hl, wDayCareMan
+	bit DAYCAREMAN_MONS_COMPATIBLE_F, [hl]
+	ret z
+	ld hl, .HaveAnEggText
+	call PrintText
+	call YesNoBox
+	jr c, .declined
+	ld a, [wPartyCount]
+	cp PARTY_LENGTH
+	jr nc, .party_full
+	call DayCare_GiveEgg
+	ld hl, .ReceivedEggText
+	call PrintText
+	ld de, SFX_GET_EGG
+	call PlaySFX
+	ld c, 120
+	call DelayFrames
+	ld hl, .TakeGoodCareOfEggText
+	jp PrintText
+
+.declined
+	ld hl, .MaybeNextTimeText
+	jp PrintText
+
+.party_full
+	ld hl, .NoRoomForEggText
+	jp PrintText
+
+.HaveAnEggText:
+	text "Ah, it's you! Your"
+	line "#MON had an EGG."
+
+	para "Do you want it?"
+	done
+
+.ReceivedEggText:
+	text "<PLAYER> received"
+	line "the EGG!"
+	done
+
+.TakeGoodCareOfEggText:
+	text "Take good care of"
+	line "it."
+	prompt
+
+.MaybeNextTimeText:
+	text "All right. There'll"
+	line "be one waiting"
+	cont "whenever you want."
+	prompt
+
+.NoRoomForEggText:
+	text "You have no room"
+	line "in your party for"
+	cont "the EGG."
+	prompt
+
 DayCareManOutside:
 	ld hl, wDayCareMan
 	bit DAYCAREMAN_HAS_EGG_F, [hl]
