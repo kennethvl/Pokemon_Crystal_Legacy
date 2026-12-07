@@ -62,6 +62,12 @@ CheckBreedmonCompatibility:
 	cp b
 	ld c, 254
 	jr z, .compare_ids
+	; Pairs with Ditto are as compatible as two of the same species.
+	cp DITTO
+	jr z, .compare_ids
+	ld a, b
+	cp DITTO
+	jr z, .compare_ids
 	ld c, 128
 .compare_ids
 	; Speed up
