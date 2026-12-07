@@ -558,8 +558,10 @@ DayCare_InitBreeding:
 	ld hl, wDayCareMan
 	set DAYCAREMAN_MONS_COMPATIBLE_F, [hl]
 .loop
+	; first egg roll after 75-127 steps (half of vanilla's 150-255)
 	call Random
-	cp 150
+	and $7f
+	cp 75
 	jr c, .loop
 	ld [wStepsToEgg], a
 	jp .UselessJump

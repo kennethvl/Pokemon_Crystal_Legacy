@@ -902,11 +902,13 @@ CountStep:
 	farcall StepHappiness
 
 .skip_happiness
-	; Every 256 steps, offset from the happiness incrementor by 128 steps,
-	; decrease the hatch counter of all your eggs until you reach the first
-	; one that is ready to hatch.
+	; Every 128 steps (twice vanilla's rate, so eggs hatch in half the steps),
+	; offset from the happiness incrementor by 64 steps, decrease the hatch
+	; counter of all your eggs until you reach the first one that is ready
+	; to hatch.
 	ld a, [wStepCount]
-	cp $80
+	and $7f
+	cp $40
 	jr nz, .skip_egg
 
 	farcall DoEggStep

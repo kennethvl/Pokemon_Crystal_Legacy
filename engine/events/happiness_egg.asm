@@ -197,7 +197,10 @@ DayCareStep::
 	dec [hl]
 	ret nz
 
+	; next egg roll after 1-128 steps (half of vanilla's 1-256)
 	call Random
+	and $7f
+	inc a
 	ld [hl], a
 	callfar CheckBreedmonCompatibility
 	ld a, [wBreedingCompatibility]
