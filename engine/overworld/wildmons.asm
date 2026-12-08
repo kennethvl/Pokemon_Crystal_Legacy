@@ -653,14 +653,8 @@ UpdateRoamMons:
 	ld b, 0
 	add hl, bc
 	add hl, bc
-	ld a, [wRoamMons_LastMapGroup]
-	cp [hl]
-	jr nz, .done
-	inc hl
-	ld a, [wRoamMons_LastMapNumber]
-	cp [hl]
-	jr z, .update_loop
-	dec hl
+	; no longer skips the map the player was on two map changes ago,
+	; so a roamer can step onto any connected route
 
 .done
 	ld a, [hli]
