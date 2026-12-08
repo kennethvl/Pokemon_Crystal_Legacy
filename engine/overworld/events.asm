@@ -504,7 +504,12 @@ OWPlayerInput:
 	jr c, .NoAction
 
 	farcall CheckWalkIntoWaterOW
-	jr c, .Action
+	jr nc, .no_walk_into_water
+; farcall doesn't preserve a, so set the event type here.
+	ld a, PLAYEREVENT_MAPSCRIPT
+	jr .Action
+
+.no_walk_into_water
 
 	call CheckAPressOW
 	jr c, .Action
