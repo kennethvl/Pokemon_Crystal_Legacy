@@ -42,6 +42,13 @@ EcruteakCityLass2Script:
 .ReleasedBeasts:
 	writetext EcruteakCityLass2Text_ReleasedBeasts
 	waitbutton
+	; register Raikou and Entei as seen so their Pokedex AREA shows where they roam
+	setval RAIKOU
+	special UnusedSetSeenMon
+	setval ENTEI
+	special UnusedSetSeenMon
+	writetext EcruteakCityLass2Text_BeastsRegistered
+	waitbutton
 	closetext
 	end
 
@@ -155,7 +162,20 @@ EcruteakCityLass2Text_ReleasedBeasts:
 	text "Three big #MON"
 	line "ran off in differ-"
 	cont "ent directions."
-	cont "What were they?"
+
+	para "One crackled like"
+	line "lightning, one"
+	cont "blazed like fire!"
+
+	para "Let me describe"
+	line "them for your"
+	cont "#DEX!"
+	done
+
+EcruteakCityLass2Text_BeastsRegistered:
+	text "<PLAYER> noted"
+	line "RAIKOU and ENTEI"
+	cont "in the #DEX!"
 	done
 
 EcruteakCityFisherText:
