@@ -1204,7 +1204,7 @@ PokegearPhone_DeletePhoneNumber:
 	add hl, de
 	ld [hl], 0
 	ld hl, wPhoneList
-	ld c, CONTACT_LIST_SIZE
+	ld c, CONTACT_LIST_SIZE - 1 ; stop at the last slot: the list has no terminator byte
 .loop
 	ld a, [hli]
 	and a

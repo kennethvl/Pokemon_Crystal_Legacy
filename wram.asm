@@ -2200,7 +2200,7 @@ wPoisonStepPartyFlags:: ds PARTY_LENGTH
 wPoisonStepDataEnd::
 ENDU
 
-	ds 23
+	ds 15 ; filler only; was 23 before wAvailableCallers grew by 8
 
 
 SECTION "More WRAM 1", WRAMX
@@ -3217,9 +3217,9 @@ wParkBallsRemaining::
 wSafariBallsRemaining:: db
 wSafariTimeRemaining:: dw
 
-wPhoneList:: ds CONTACT_LIST_SIZE + 1
+wPhoneList:: ds CONTACT_LIST_SIZE ; no terminator byte; same 33 bytes the old 25+1 list and padding used
 
-	ds 7
+	ds 33 - CONTACT_LIST_SIZE
 
 wLuckyNumberShowFlag:: db
 wRepelType:: db

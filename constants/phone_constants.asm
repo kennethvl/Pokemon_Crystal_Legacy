@@ -69,4 +69,4 @@ PHONE_CONTACT_SCRIPT2_ADDR   rw
 PHONE_CONTACT_SIZE EQU _RS
 
 ; maximum number of pokegear contacts
-CONTACT_LIST_SIZE EQU 25
+CONTACT_LIST_SIZE EQU 33 ; room for every real contact (PHONE_* above, minus PHONE_00 and const_skips)
