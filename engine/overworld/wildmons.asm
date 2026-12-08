@@ -573,6 +573,9 @@ UpdateRoamMons:
 	ld a, [wRoamMon1MapGroup]
 	cp GROUP_N_A
 	jr z, .SkipRaikou
+	ld a, [wRoamMon1HP]
+	and a ; HP is 0 until first encountered
+	jr z, .SkipRaikou ; stay put until then
 	ld b, a
 	ld a, [wRoamMon1MapNumber]
 	ld c, a
@@ -586,6 +589,9 @@ UpdateRoamMons:
 	ld a, [wRoamMon2MapGroup]
 	cp GROUP_N_A
 	jr z, .SkipEntei
+	ld a, [wRoamMon2HP]
+	and a ; HP is 0 until first encountered
+	jr z, .SkipEntei ; stay put until then
 	ld b, a
 	ld a, [wRoamMon2MapNumber]
 	ld c, a
@@ -599,6 +605,9 @@ UpdateRoamMons:
 	ld a, [wRoamMon3MapGroup]
 	cp GROUP_N_A
 	jr z, .Finished
+	ld a, [wRoamMon3HP]
+	and a ; HP is 0 until first encountered
+	jr z, .Finished ; stay put until then
 	ld b, a
 	ld a, [wRoamMon3MapNumber]
 	ld c, a
@@ -672,6 +681,9 @@ JumpRoamMons:
 	ld a, [wRoamMon1MapGroup]
 	cp GROUP_N_A
 	jr z, .SkipRaikou
+	ld a, [wRoamMon1HP]
+	and a ; HP is 0 until first encountered
+	jr z, .SkipRaikou ; stay put until then
 	call JumpRoamMon
 	ld a, b
 	ld [wRoamMon1MapGroup], a
@@ -682,6 +694,9 @@ JumpRoamMons:
 	ld a, [wRoamMon2MapGroup]
 	cp GROUP_N_A
 	jr z, .SkipEntei
+	ld a, [wRoamMon2HP]
+	and a ; HP is 0 until first encountered
+	jr z, .SkipEntei ; stay put until then
 	call JumpRoamMon
 	ld a, b
 	ld [wRoamMon2MapGroup], a
@@ -692,6 +707,9 @@ JumpRoamMons:
 	ld a, [wRoamMon3MapGroup]
 	cp GROUP_N_A
 	jr z, .Finished
+	ld a, [wRoamMon3HP]
+	and a ; HP is 0 until first encountered
+	jr z, .Finished ; stay put until then
 	call JumpRoamMon
 	ld a, b
 	ld [wRoamMon3MapGroup], a
