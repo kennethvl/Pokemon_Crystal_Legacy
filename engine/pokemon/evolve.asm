@@ -1,12 +1,12 @@
 EvolvePokemon:
-	ld hl, wEvolvableFlags
-	xor a
-	ld [hl], a
 ; outside battle no level range is recorded: offer the current level's moves only
 	ld hl, wLevelBeforeBattleLevelUp
 	ld bc, PARTY_LENGTH
 	ld a, -1
 	call ByteFill
+	ld hl, wEvolvableFlags
+	xor a
+	ld [hl], a
 	ld a, [wCurPartyMon]
 	ld c, a
 	ld b, SET_FLAG
