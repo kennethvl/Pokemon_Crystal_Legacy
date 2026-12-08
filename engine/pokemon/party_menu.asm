@@ -315,9 +315,33 @@ PlacePartyMonTMHMCompatibility:
 	add hl, de
 	ld a, [hl]
 	ld [wCurPartySpecies], a
+	ld a, b
+	ld hl, wPartyMon1Moves
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
+	push hl ; this mon's moves
 	predef CanLearnTMHMMove
 	pop hl
-	call .PlaceAbleNotAble
+	ld a, c
+	and a
+	ld de, .string_not_able
+	jr z, .got_string
+	ld de, .string_able
+; show LEARNED instead of ABLE if the mon already knows the move
+	ld a, [wPutativeTMHMMove]
+	ld b, NUM_MOVES
+.check_known
+	cp [hl]
+	jr z, .known
+	inc hl
+	dec b
+	jr nz, .check_known
+	jr .got_string
+
+.known
+	ld de, .string_learned
+.got_string
+	pop hl
 	call PlaceString
 
 .next
@@ -330,22 +354,14 @@ PlacePartyMonTMHMCompatibility:
 	jr nz, .loop
 	ret
 
-.PlaceAbleNotAble:
-	ld a, c
-	and a
-	jr nz, .able
-	ld de, .string_not_able
-	ret
-
-.able
-	ld de, .string_able
-	ret
-
 .string_able
 	db "ABLE@"
 
 .string_not_able
 	db "NOT ABLE@"
+
+.string_learned
+	db "LEARNED@"
 
 PlacePartyMonMomDone:
 ; "DONE" next to Pokémon that Mom's current service can't improve further
