@@ -683,7 +683,7 @@ PokegearMap_ContinueMap:
 	ld a, [hl]
 	and A_BUTTON
 	jr nz, .fly
-	ld a, [hl]
+	ldh a, [hJoyPressed] ; new presses only: holding SELECT mustn't repeat
 	and SELECT
 	jp nz, PokegearMap_SwitchRegion
 	ld a, [hl]
