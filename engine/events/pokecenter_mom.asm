@@ -4,7 +4,7 @@
 ; - HAPPY:    max out happiness
 ; - MOVES:    relearn level-up moves, the base form's Egg moves and tutor moves
 ; - DAY/TIME: set the day of the week, hour and minute
-; - SPAR:     battle Mom's six Splash-only Blissey, at your party's top level
+; - TRAIN:    battle Mom's six Splash-only Blissey, at your party's top level
 
 ; Box layout (same for the active box sBox and the stored boxes)
 MOMBOX_SPECIES EQU 1
@@ -117,7 +117,7 @@ PokecenterMomScript::
 	db "HAPPY@"
 	db "MOVES@"
 	db "DAY/TIME@"
-	db "SPAR@"
+	db "TRAIN@"
 	db "CANCEL@"
 
 PokecenterMomGreetingText:
