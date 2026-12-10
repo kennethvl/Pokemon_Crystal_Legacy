@@ -171,7 +171,7 @@ PokecenterMomSparText:
 	line "me, dear?"
 	done
 
-PokecenterMomSparWinText:
+PokecenterMomSparWinText::
 	text "My, you've gotten"
 	line "so strong!"
 	done

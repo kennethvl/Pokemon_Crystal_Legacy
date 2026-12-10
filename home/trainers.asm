@@ -248,7 +248,12 @@ PrintWinLossText::
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+	ld a, [wOtherTrainerClass]
+	cp MOMTRAINER
+	ld a, BANK(PokecenterMomSparWinText) ; Mom's texts aren't in the map's bank
+	jr z, .got_bank
 	call GetMapScriptsBank
+.got_bank
 	call FarPrintText
 	call WaitBGMap
 	call WaitPressAorB_BlinkCursor
