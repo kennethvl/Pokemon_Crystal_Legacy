@@ -1519,7 +1519,7 @@ NEXTU
 ; pokegear
 wPokegearCard:: db
 wPokegearMapRegion:: db
-wUnusedPokegearByte:: db
+wPokegearMapOtherRegion:: db ; MAP card shows the region the player is not in
 
 NEXTU
 ; pack

@@ -103,7 +103,7 @@ PokeGear:
 	ld [wJumptableIndex], a ; POKEGEARSTATE_CLOCKINIT
 	ld [wPokegearCard], a ; POKEGEARCARD_CLOCK
 	ld [wPokegearMapRegion], a ; JOHTO_REGION
-	ld [wUnusedPokegearByte], a
+	ld [wPokegearMapOtherRegion], a
 	ld [wPokegearPhoneScrollPosition], a
 	ld [wPokegearPhoneCursorPosition], a
 	ld [wPokegearPhoneSelectedPerson], a
@@ -328,18 +328,8 @@ InitPokegearTilemap:
 	ret
 
 .Map:
-	ld a, [wPokegearMapPlayerIconLandmark]
-	cp LANDMARK_FAST_SHIP
-	jr z, .johto
-	cp KANTO_LANDMARK
-	jr nc, .kanto
-.johto
-	ld e, 0
-	jr .ok
-
-.kanto
-	ld e, 1
-.ok
+	call PokegearMap_IsKantoShown
+	ld e, a
 	farcall PokegearMap
 	ld a, $07
 	ld bc, SCREEN_WIDTH - 2
@@ -647,12 +637,8 @@ Pokegear_UpdateClock:
 	text_end
 
 PokegearMap_CheckRegion:
-	ld a, [wPokegearMapPlayerIconLandmark]
-	cp LANDMARK_FAST_SHIP
-	jr z, .johto
-	cp KANTO_LANDMARK
-	jr nc, .kanto
-.johto
+	call PokegearMap_IsKantoShown
+	jr nz, .kanto
 	ld a, POKEGEARSTATE_JOHTOMAPINIT
 	jr .done
 	ret
@@ -666,8 +652,12 @@ PokegearMap_CheckRegion:
 
 PokegearMap_Init:
 	call InitPokegearTilemap
+	ld a, [wPokegearMapOtherRegion]
+	and a
+	jr nz, .no_player_icon ; the player isn't on this region's map
 	ld a, [wPokegearMapPlayerIconLandmark]
 	call PokegearMap_InitPlayerIcon
+.no_player_icon
 	ld a, [wPokegearMapCursorLandmark]
 	call PokegearMap_InitCursor
 	ld a, c
@@ -693,6 +683,9 @@ PokegearMap_ContinueMap:
 	ld a, [hl]
 	and A_BUTTON
 	jr nz, .fly
+	ld a, [hl]
+	and SELECT
+	jp nz, PokegearMap_SwitchRegion
 	ld a, [hl]
 	and D_RIGHT
 	jr nz, .right
@@ -775,6 +768,90 @@ PokegearMap_ContinueMap:
 	ld b, a
 	ld a, [wPokegearMapCursorLandmark]
 	call PokegearMap_UpdateCursorPosition
+	ret
+
+PokegearMap_IsKantoShown:
+; Return a = 1 and nz if the MAP card shows Kanto, a = 0 and z for Johto.
+; That's the player's region, or the other one after SELECT. Clobbers b.
+	ld a, [wPokegearMapPlayerIconLandmark]
+	cp LANDMARK_FAST_SHIP
+	jr z, .johto
+	cp KANTO_LANDMARK
+	ld a, 0 ; JOHTO_REGION
+	jr c, .got_region
+	inc a ; KANTO_REGION
+	jr .got_region
+.johto
+	xor a ; JOHTO_REGION
+.got_region
+	ld b, a
+	ld a, [wPokegearMapOtherRegion]
+	xor b
+	and 1
+	ret
+
+PokegearMap_SwitchRegion:
+; SELECT on the MAP card switches between the Johto and Kanto maps, so the
+; player can fly across regions. Always allowed in Kanto; in Johto, only
+; once a Kanto flypoint (Indigo Plateau included) has been visited.
+	ld a, [wPokegearMapOtherRegion]
+	and a
+	jr nz, .allowed ; back to the player's own region
+	call PokegearMap_IsKantoShown
+	jr nz, .allowed ; in Kanto, viewing Kanto
+	call .HasVisitedKanto
+	jr c, .allowed
+	ld de, SFX_WRONG
+	jp PlaySFX
+
+.allowed
+	ld a, [wPokegearMapOtherRegion]
+	xor 1
+	ld [wPokegearMapOtherRegion], a
+	and a
+	jr z, .own_region
+; put the cursor on the first place of the other region
+	call PokegearMap_IsKantoShown
+	ld a, LANDMARK_NEW_BARK_TOWN
+	jr z, .set_cursor
+	call TownMap_GetKantoLandmarkLimits
+	ld a, e
+	jr .set_cursor
+
+.own_region
+; back on the player's location, as when the Pokégear opens
+	ld a, [wPokegearMapPlayerIconLandmark]
+	cp LANDMARK_FAST_SHIP
+	jr nz, .set_cursor
+	ld a, LANDMARK_NEW_BARK_TOWN
+.set_cursor
+	ld [wPokegearMapCursorLandmark], a
+	ld c, POKEGEARSTATE_MAPCHECKREGION
+	ld b, POKEGEARCARD_MAP
+	jp Pokegear_SwitchPage
+
+.HasVisitedKanto:
+; Return carry if any Kanto flypoint's spawn has been visited.
+	ld hl, Flypoints + KANTO_FLYPOINT * 2 + 1 ; spawn of the first Kanto flypoint
+	ld b, NUM_FLYPOINTS - KANTO_FLYPOINT
+.loop
+	push hl
+	push bc
+	ld c, [hl]
+	call HasVisitedSpawn
+	pop bc
+	pop hl
+	and a
+	jr nz, .visited
+	inc hl
+	inc hl
+	dec b
+	jr nz, .loop
+	and a
+	ret
+
+.visited
+	scf
 	ret
 
 PokegearMap_InitPlayerIcon:
