@@ -84,7 +84,8 @@ PokecenterMomScript::
 
 .Spar:
 	writetext PokecenterMomSparText
-	waitbutton
+	yesorno
+	iffalse .Menu
 	closetext
 	winlosstext PokecenterMomSparWinText, PokecenterMomSparLossText
 	loadtrainer MOMTRAINER, MOM_SPAR
@@ -161,10 +162,12 @@ PokecenterMomWhatText:
 	done
 
 PokecenterMomSparText:
-	text "Want to train with"
-	line "me? My BLISSEY"
-	cont "will match your"
-	cont "strongest #MON!"
+	text "My BLISSEY will"
+	line "match your"
+	cont "strongest #MON."
+
+	para "Want to train with"
+	line "me, dear?"
 	done
 
 PokecenterMomSparWinText:
