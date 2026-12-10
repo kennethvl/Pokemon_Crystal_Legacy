@@ -2316,6 +2316,9 @@ WinTrainerBattle:
 	call PrintWinLossText
 .skip_win_loss_text
 
+	ld a, [wOtherTrainerClass]
+	cp MOMTRAINER
+	ret z ; Mom's sparring battle pays no prize money
 	jp .give_money
 
 .mobile

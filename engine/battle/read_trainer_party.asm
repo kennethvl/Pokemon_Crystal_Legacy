@@ -121,7 +121,9 @@ ReadTrainerPartyPieces:
 	cp $fe
 	ret z
 
-; level
+; level (0 = match the highest level in the player's party)
+	and a
+	call z, HighestPartyLevel
 	ld [wCurPartyLevel], a
 
 ; species
@@ -391,6 +393,40 @@ endr
 	pop hl
 .no_stat_recalc
 	jp .loop
+
+HighestPartyLevel:
+; Return the highest level among the player's non-Egg party members in a
+; (at least 1). Preserves bc, de and hl.
+	push hl
+	push de
+	push bc
+	ld hl, wPartySpecies
+	ld de, wPartyMon1Level
+	ld b, 1
+.loop
+	ld a, [hli]
+	cp -1
+	jr z, .done
+	cp EGG
+	jr z, .next
+	ld a, [de]
+	cp b
+	jr c, .next
+	ld b, a
+.next
+	push hl
+	ld hl, PARTYMON_STRUCT_LENGTH
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	jr .loop
+.done
+	ld a, b
+	pop bc
+	pop de
+	pop hl
+	ret
 
 ComputeTrainerReward:
 	ld hl, hProduct

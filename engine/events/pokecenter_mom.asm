@@ -4,6 +4,7 @@
 ; - HAPPY:    max out happiness
 ; - MOVES:    relearn level-up moves, the base form's Egg moves and tutor moves
 ; - DAY/TIME: set the day of the week, hour and minute
+; - SPAR:     battle Mom's six Splash-only Blissey, at your party's top level
 
 ; Box layout (same for the active box sBox and the stored boxes)
 MOMBOX_SPECIES EQU 1
@@ -55,6 +56,7 @@ PokecenterMomScript::
 	ifequal 3, .Happiness
 	ifequal 4, .Moves
 	ifequal 5, .Day
+	ifequal 6, .Spar
 	writetext PokecenterMomByeText
 	waitbutton
 	closetext
@@ -80,15 +82,30 @@ PokecenterMomScript::
 	special MomChangeDayTime
 	sjump .Menu
 
+.Spar:
+	writetext PokecenterMomSparText
+	waitbutton
+	closetext
+	winlosstext PokecenterMomSparWinText, PokecenterMomSparLossText
+	loadtrainer MOMTRAINER, MOM_SPAR
+	loadvar VAR_BATTLETYPE, BATTLETYPE_CANLOSE
+	startbattle
+	reloadmapafterbattle
+	opentext
+	writetext PokecenterMomSparAfterText
+	waitbutton
+	closetext
+	end
+
 .MenuHeader:
 	db MENU_BACKUP_TILES ; flags
-	menu_coords 0, 0, 19, 8
+	menu_coords 0, 0, 19, 10
 	dw .MenuData
 	db 1 ; default option
 
 .MenuData:
 	db STATICMENU_CURSOR ; flags
-	dn 3, 2 ; rows, columns
+	dn 4, 2 ; rows, columns
 	db 9 ; spacing
 	dba .Text
 	dbw BANK(@), NULL
@@ -99,6 +116,7 @@ PokecenterMomScript::
 	db "HAPPY@"
 	db "MOVES@"
 	db "DAY/TIME@"
+	db "SPAR@"
 	db "CANCEL@"
 
 PokecenterMomGreetingText:
@@ -140,6 +158,28 @@ PokecenterMomGreetingRedText:
 PokecenterMomWhatText:
 	text "What can I do for"
 	line "your #MON?"
+	done
+
+PokecenterMomSparText:
+	text "Want to train with"
+	line "me? My BLISSEY"
+	cont "will match your"
+	cont "strongest #MON!"
+	done
+
+PokecenterMomSparWinText:
+	text "My, you've gotten"
+	line "so strong!"
+	done
+
+PokecenterMomSparLossText:
+	text "Don't push your-"
+	line "self too hard!"
+	done
+
+PokecenterMomSparAfterText:
+	text "Come train with me"
+	line "anytime, dear!"
 	done
 
 PokecenterMomByeText:

@@ -421,5 +421,11 @@ TrainerClassAttributes:
 	db 25 ; base reward
 	dw AI_BASIC | AI_SETUP | AI_SMART | AI_AGGRESSIVE | AI_CAUTIOUS | AI_STATUS | AI_RISKY
 	dw CONTEXT_USE | SWITCH_SOMETIMES
+
+; MomTrainer
+	db NO_ITEM, NO_ITEM ; items
+	db 0 ; base reward
+	dw AI_BASIC
+	dw 0 ; never uses items or switches
 	
 	assert_table_length NUM_TRAINER_CLASSES

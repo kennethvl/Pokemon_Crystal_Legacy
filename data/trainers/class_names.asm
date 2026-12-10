@@ -71,4 +71,5 @@ TrainerClassNames::
 	li "BOSS"
 	li "ROCKET"
 	li "<PKMN> TRAINER"
+	li "MOM"
 	assert_list_length NUM_TRAINER_CLASSES

@@ -713,4 +713,7 @@ KRIS EQU __trainer_class__
 	trainerclass PKMNTRAINERF
 	const WEEBRA
 
+	trainerclass MOMTRAINER ; Mom's sparring battle in Pokemon Centers
+	const MOM_SPAR
+
 NUM_TRAINER_CLASSES EQU __trainer_class__ - 1

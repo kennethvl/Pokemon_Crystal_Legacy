@@ -314,6 +314,8 @@ PlaceEnemysName::
 	jr z, .rival
 	cp RIVAL2
 	jr z, .rival
+	cp MOMTRAINER
+	jr z, .linkbattle ; class name only: "MOM", not "MOM MOM"
 
 	ld de, wOTClassName
 	call PlaceString

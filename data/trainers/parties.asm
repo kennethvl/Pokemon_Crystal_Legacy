@@ -4073,3 +4073,26 @@ PKMNTrainerFGroup:
 				db BERSERK_GENE
 				db TRIPLE_KICK, THIEF, HIDDEN_POWER, DIG
 	db -1 ; end
+
+MomTrainerGroup:
+	; MOM_SPAR
+	db "MOM@", TRAINERTYPE_DVS | TRAINERTYPE_MOVES
+		db 0, BLISSEY ; level 0 = highest level in the player's party
+				db $00, $00 ; atk|def, spd|spc
+				db SPLASH, NO_MOVE, NO_MOVE, NO_MOVE
+		db 0, BLISSEY ; level 0 = highest level in the player's party
+				db $00, $00 ; atk|def, spd|spc
+				db SPLASH, NO_MOVE, NO_MOVE, NO_MOVE
+		db 0, BLISSEY ; level 0 = highest level in the player's party
+				db $00, $00 ; atk|def, spd|spc
+				db SPLASH, NO_MOVE, NO_MOVE, NO_MOVE
+		db 0, BLISSEY ; level 0 = highest level in the player's party
+				db $00, $00 ; atk|def, spd|spc
+				db SPLASH, NO_MOVE, NO_MOVE, NO_MOVE
+		db 0, BLISSEY ; level 0 = highest level in the player's party
+				db $00, $00 ; atk|def, spd|spc
+				db SPLASH, NO_MOVE, NO_MOVE, NO_MOVE
+		db 0, BLISSEY ; level 0 = highest level in the player's party
+				db $00, $00 ; atk|def, spd|spc
+				db SPLASH, NO_MOVE, NO_MOVE, NO_MOVE
+	db -1 ; end
