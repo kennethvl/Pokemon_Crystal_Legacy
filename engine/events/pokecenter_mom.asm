@@ -119,6 +119,7 @@ PokecenterMomScript::
 	db "DAY/TIME@"
 	db "TRAIN@"
 	db "CANCEL@"
+	db "@" ; 4x2 menu needs 8 entries; picking this blank one also cancels
 
 PokecenterMomGreetingText:
 	text "<PLAYER>! Did I"
