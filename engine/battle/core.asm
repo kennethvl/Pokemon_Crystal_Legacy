@@ -7324,17 +7324,6 @@ GiveExperiencePoints:
 	xor a ; PARTYMON
 	ld [wMonType], a
 	predef CopyMonToTempMon
-	hlcoord 9, 0
-	ld b, 10
-	ld c, 9
-	call Textbox
-	hlcoord 11, 1
-	ld bc, 4
-	predef PrintTempMonStats
-	ld c, 30
-	call DelayFrames
-	call WaitPressAorB_BlinkCursor
-	call SafeLoadTempTilemapToTilemap
 	call RecordLevelBeforeBattleLevelUp
 	xor a ; PARTYMON
 	ld [wMonType], a
