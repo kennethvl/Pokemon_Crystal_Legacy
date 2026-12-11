@@ -424,7 +424,7 @@ TrainerClassAttributes:
 
 ; MomTrainer
 	db NO_ITEM, NO_ITEM ; items
-	db 0 ; base reward
+	db 25 ; base reward (same as Gym Leaders)
 	dw AI_BASIC
 	dw 0 ; never uses items or switches
 	
