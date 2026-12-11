@@ -57,6 +57,49 @@ LearnMove:
 	pop hl
 
 .learn
+	call StoreLearnedMove
+	jr .learned
+
+.cancel
+	ld hl, StopLearningMoveText
+	call PrintText
+	call YesNoBox
+	jp c, .loop
+
+	ld hl, DidNotLearnMoveText
+	call PrintText
+	ld b, 0
+	ret
+
+.learned
+	ld hl, LearnedMoveText
+	call PrintText
+	ld b, 1
+	ret
+
+LearnMoveSilently:
+; Level-up and evolution moves: put move [wPutativeTMHMMove] in the first
+; empty slot without any text. With all four slots full, the move is skipped
+; (it can still be relearned from Mom).
+	ld hl, wPartyMon1Moves
+	ld bc, PARTYMON_STRUCT_LENGTH
+	ld a, [wCurPartyMon]
+	call AddNTimes
+	ld d, h
+	ld e, l
+	ld b, NUM_MOVES
+.next
+	ld a, [hl]
+	and a
+	jr z, StoreLearnedMove
+	inc hl
+	dec b
+	jr nz, .next
+	ret
+
+StoreLearnedMove:
+; Write move [wPutativeTMHMMove] and its full PP to slot hl of the party mon
+; whose moves start at de, and update the active battle mon's moves.
 	ld a, [wPutativeTMHMMove]
 	ld [hl], a
 	ld bc, MON_PP - MON_MOVES
@@ -77,17 +120,17 @@ LearnMove:
 
 	ld a, [wBattleMode]
 	and a
-	jp z, .learned
+	ret z
 
 	ld a, [wCurPartyMon]
 	ld b, a
 	ld a, [wCurBattleMon]
 	cp b
-	jp nz, .learned
+	ret nz
 
 	ld a, [wPlayerSubStatus5]
 	bit SUBSTATUS_TRANSFORMED, a
-	jp nz, .learned
+	ret nz
 
 	ld h, d
 	ld l, e
@@ -98,25 +141,7 @@ LearnMove:
 	add hl, bc
 	ld de, wBattleMonPP
 	ld bc, NUM_MOVES
-	call CopyBytes
-	jp .learned
-
-.cancel
-	ld hl, StopLearningMoveText
-	call PrintText
-	call YesNoBox
-	jp c, .loop
-
-	ld hl, DidNotLearnMoveText
-	call PrintText
-	ld b, 0
-	ret
-
-.learned
-	ld hl, LearnedMoveText
-	call PrintText
-	ld b, 1
-	ret
+	jp CopyBytes
 
 ForgetMove:
 	push hl

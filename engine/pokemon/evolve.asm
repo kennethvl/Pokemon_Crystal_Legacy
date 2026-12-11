@@ -499,10 +499,7 @@ LearnLevelMoves:
 .learn
 	ld a, d
 	ld [wPutativeTMHMMove], a
-	ld [wNamedObjectIndex], a
-	call GetMoveName
-	call CopyName1
-	predef LearnMove
+	farcall LearnMoveSilently
 	pop hl
 	jr .find_move
 
