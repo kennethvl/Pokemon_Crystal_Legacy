@@ -206,7 +206,7 @@ TMHM_PocketLoop:
 	ld [w2DMenuFlags2], a
 	ld a, $20
 	ld [w2DMenuCursorOffsets], a
-	ld a, A_BUTTON | B_BUTTON | D_UP | D_DOWN | D_LEFT | D_RIGHT
+	ld a, A_BUTTON | B_BUTTON | SELECT | D_UP | D_DOWN | D_LEFT | D_RIGHT
 	ld [wMenuJoypadFilter], a
 	ld a, [wTMHMPocketCursor]
 	inc a
@@ -233,10 +233,20 @@ TMHM_JoypadLoop:
 	jp nz, TMHM_ChooseTMorHM
 	bit B_BUTTON_F, a
 	jp nz, TMHM_ExitPack
+	bit SELECT_F, a
+	jr nz, .toggle_move_data
 	bit D_RIGHT_F, a
 	jp nz, TMHM_ExitPocket
 	bit D_LEFT_F, a
 	jp nz, TMHM_ExitPocket
+	jr TMHM_ShowTMMoveDescription
+
+.toggle_move_data
+	ld hl, wTMHMPocketShowMoveData
+	ld a, [hl]
+	xor 1
+	ld [hl], a
+	call TMHM_PlaySFX_ReadText2
 TMHM_ShowTMMoveDescription:
 	call TMHM_CheckHoveringOverCancel
 	jp nc, TMHM_ExitPocket
@@ -246,14 +256,90 @@ TMHM_ShowTMMoveDescription:
 	call Textbox
 	ld a, [wCurItem]
 	cp NUM_TMS + NUM_HMS + 1
-	jr nc, TMHM_JoypadLoop
+	jp nc, TMHM_JoypadLoop
 	ld [wTempTMHM], a
 	predef GetTMHMMove
+	ld a, [wTMHMPocketShowMoveData]
+	bit 0, a
+	jr nz, .move_data
 	ld a, [wTempTMHM]
 	ld [wCurSpecies], a
 	hlcoord 1, 14
 	call PrintMoveDescription
 	jp TMHM_JoypadLoop
+
+.move_data
+	call TMHM_PrintMoveData
+	jp TMHM_JoypadLoop
+
+TMHM_PrintMoveData:
+; Print the type, power and accuracy of move [wTempTMHM] in the
+; description box.
+	hlcoord 1, 14
+	ld de, .TypeString
+	call PlaceString
+	hlcoord 1, 16
+	ld de, .PowerString
+	call PlaceString
+	hlcoord 10, 16
+	ld de, .AccuracyString
+	call PlaceString
+	hlcoord 17, 16
+	ld [hl], "%"
+	ld a, [wTempTMHM]
+	ld b, a
+	hlcoord 6, 14
+	predef PrintMoveType ; also leaves the move's data in wStringBuffer1
+
+	ld a, [wStringBuffer1 + MOVE_POWER]
+	hlcoord 5, 16
+	cp 2 ; 0 = status move, 1 = fixed or variable damage
+	jr c, .no_power
+	ld [wTextDecimalByte], a
+	ld de, wTextDecimalByte
+	lb bc, 1, 3
+	call PrintNum
+	jr .accuracy
+
+.no_power
+	ld de, .NoPowerString
+	call PlaceString
+
+.accuracy
+; accuracy is stored out of 255: percent = ceil(acc * 100 / 255)
+	xor a
+	ldh [hMultiplicand + 0], a
+	ldh [hMultiplicand + 1], a
+	ld a, [wStringBuffer1 + MOVE_ACC]
+	ldh [hMultiplicand + 2], a
+	ld a, 100
+	ldh [hMultiplier], a
+	call Multiply
+	ldh a, [hProduct + 3]
+	add 254
+	ldh [hProduct + 3], a
+	ldh a, [hProduct + 2]
+	adc 0
+	ldh [hProduct + 2], a
+	ld a, 255
+	ldh [hDivisor], a
+	ld b, 4
+	call Divide
+	ldh a, [hQuotient + 3]
+	ld [wTextDecimalByte], a
+	hlcoord 14, 16
+	ld de, wTextDecimalByte
+	lb bc, 1, 3
+	jp PrintNum
+
+.TypeString:
+	db "TYPE/@"
+.PowerString:
+	db "PWR/@"
+.AccuracyString:
+	db "ACC/@"
+.NoPowerString:
+	db "---@"
 
 TMHM_ChooseTMorHM:
 	call TMHM_PlaySFX_ReadText2

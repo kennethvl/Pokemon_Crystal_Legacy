@@ -3628,6 +3628,10 @@ wTownMapFlySpawn:: db
 wStartMenuScroll:: db
 wStartMenuScrollMax:: db
 
+; TM/HM pocket: bit 0 set shows the move's type, power and accuracy
+; instead of its description (toggled with SELECT)
+wTMHMPocketShowMoveData:: db
+
 
 SECTION "Mart Data", WRAM0
 
