@@ -7117,7 +7117,7 @@ GiveExperiencePoints:
 	call GetPartyParamLocation
 	ld a, [hl]
 	cp LUCKY_EGG
-	call z, BoostExp
+	call z, DoubleExp
 	ldh a, [hQuotient + 3]
 	ld [wStringBuffer2 + 1], a
 	ldh a, [hQuotient + 2]
@@ -7411,6 +7411,16 @@ BoostExp:
 	adc b
 	ldh [hProduct + 2], a
 	pop bc
+	ret
+
+DoubleExp:
+; Multiply experience by 2x (Lucky Egg)
+	ldh a, [hProduct + 3]
+	add a
+	ldh [hProduct + 3], a
+	ldh a, [hProduct + 2]
+	adc a
+	ldh [hProduct + 2], a
 	ret
 
 Text_MonGainedExpPoint:
