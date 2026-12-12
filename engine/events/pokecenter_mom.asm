@@ -2,7 +2,8 @@
 ; - MAX DVs:  raise a stat's DV (or all of them) to 15
 ; - STAT EXP: max out every Stat Exp value
 ; - HAPPY:    max out happiness
-; - MOVES:    relearn level-up moves, the base form's Egg moves and tutor moves
+; - MOVES:    relearn level-up moves, the base form's Egg moves and tutor moves,
+;             plus moves it learns in Gen 3-9 (data/pokemon/mom_extra_moves.asm)
 ; - DAY/TIME: set the day of the week, hour and minute
 ; - TRAIN:    battle Mom's six Splash-only Blissey, at your party's top level
 

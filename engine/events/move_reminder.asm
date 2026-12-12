@@ -553,6 +553,7 @@ GetMomRemindableMoves:
 	call .LevelUpMoves
 	call .EggMoves
 	call .TutorMoves
+	call .ExtraMoves
 
 	ld a, [wd002]
 	and a
@@ -620,6 +621,28 @@ GetMomRemindableMoves:
 	ld c, a
 	call MomAppendRemindMove
 	jr .tutor_loop
+
+.ExtraMoves:
+; Moves the species learns in later generations that it can't otherwise
+; learn here (data/pokemon/mom_extra_moves.asm).
+	ld a, [wCurPartySpecies]
+	dec a
+	ld c, a
+	ld b, 0
+	ld hl, MomExtraMovePointers
+	add hl, bc
+	add hl, bc
+	ld a, BANK(MomExtraMovePointers)
+	call GetFarWord
+.extra_loop
+	ld a, BANK(MomExtraMovePointers)
+	call GetFarByte
+	inc hl
+	cp -1
+	ret z
+	ld c, a
+	call MomAppendRemindMove
+	jr .extra_loop
 
 MomAppendRemindMove:
 ; Add move c to the list at wd002 unless it's already there or known.

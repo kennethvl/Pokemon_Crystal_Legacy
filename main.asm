@@ -722,3 +722,6 @@ INCLUDE "gfx/weather_images.asm"
 SECTION "Pokecenter Mom", ROMX
 
 INCLUDE "engine/events/pokecenter_mom.asm"
+
+
+INCLUDE "data/pokemon/mom_extra_moves.asm"
