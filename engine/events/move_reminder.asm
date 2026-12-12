@@ -323,93 +323,78 @@ ChooseMoveToLearn::
 	push de
 	dec a
 
-IF DEF(PSS)
+; a = move id - 1. Copy the move's data to wStringBuffer2.
 	ld bc, MOVE_LENGTH
-	ld hl, Moves + MOVE_CATEGORY
+	ld hl, Moves
 	call AddNTimes
+	ld de, wStringBuffer2
+	ld bc, MOVE_LENGTH
 	ld a, BANK(Moves)
-	call GetFarByte
-	and CATEGORY_MASK
+	call FarCopyBytes
 
-; bc = a * 4
+; Line: TYP/POW/ACC/PP, e.g. "FIR/ 95/100/15"
+	ld a, [wStringBuffer2 + MOVE_TYPE]
 	add a
 	add a
-	ld b, 0
 	ld c, a
+	ld b, 0
 	ld hl, .Types
 	add hl, bc
 	ld d, h
 	ld e, l
 	ld hl, wStringBuffer1
-	ld bc, 3
 	call PlaceString
 	ld hl, wStringBuffer1 + 3
 	ld [hl], "/"
 
-	ld a, [wMenuSelection]
-	dec a
-ENDC
-
-	ld bc, MOVE_LENGTH
-	ld hl, Moves + MOVE_TYPE
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
-    ld [wTempByteValue], a ; ld [wd265], a
-
-; bc = a * 4
-	add a
-	add a
-	ld b, 0
-	ld c, a
-	ld hl, .Types
-	add hl, bc
-	ld d, h
-	ld e, l
+	ld a, [wStringBuffer2 + MOVE_POWER]
 	ld hl, wStringBuffer1 + 4
-	ld bc, 3
-	call PlaceString
-	ld hl, wStringBuffer1 + 7
-	ld [hl], "/"
-
-	ld a, [wMenuSelection]
-	dec a
-	
-	ld bc, MOVE_LENGTH
-	ld hl, Moves + MOVE_POWER
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
-	ld hl, wStringBuffer1 + 8
-	and a
-	jr z, .no_power
-    ld [wTempByteValue], a ; ld [wBuffer1], a
-	ld de, wTempByteValue ; ld de, wBuffer1
+	cp 2 ; 0 = status move, 1 = fixed or variable damage
+	jr c, .no_power
+	ld [wTempByteValue], a
+	ld de, wTempByteValue
 	lb bc, 1, 3
 	call PrintNum
 	jr .got_power
 .no_power
 	ld de, .ThreeDashes
-	ld bc, 3
 	call PlaceString
 .got_power
+	ld hl, wStringBuffer1 + 7
+	ld [hl], "/"
+
+; accuracy is stored out of 255: percent = ceil(acc * 100 / 255)
+	ld a, [wStringBuffer2 + MOVE_ACC]
+	ldh [hMultiplicand + 2], a
+	xor a
+	ldh [hMultiplicand + 0], a
+	ldh [hMultiplicand + 1], a
+	ld a, 100
+	ldh [hMultiplier], a
+	call Multiply
+	ldh a, [hProduct + 3]
+	add 254
+	ldh [hProduct + 3], a
+	ldh a, [hProduct + 2]
+	adc 0
+	ldh [hProduct + 2], a
+	ld a, 255
+	ldh [hDivisor], a
+	ld b, 4
+	call Divide
+	ldh a, [hQuotient + 3]
+	ld [wTempByteValue], a
+	ld hl, wStringBuffer1 + 8
+	ld de, wTempByteValue
+	lb bc, 1, 3
+	call PrintNum
 	ld hl, wStringBuffer1 + 11
 	ld [hl], "/"
 
-	ld a, [wMenuSelection]
-	dec a
-
-; Print PP (works)
-	ld a, [wMenuSelection]
-	dec a
-	ld bc, MOVE_LENGTH
-	ld hl, Moves + MOVE_PP
-	call AddNTimes
-	ld a, BANK(Moves)
-	call GetFarByte
-    ld [wTempByteValue], a ; ld [wBuffer1], a
+	ld a, [wStringBuffer2 + MOVE_PP]
+	ld [wTempByteValue], a
 	ld hl, wStringBuffer1 + 12
-    ld de, wTempByteValue ; ld de, wBuffer1
+	ld de, wTempByteValue
 	lb bc, 1, 2
 	call PrintNum
 	ld hl, wStringBuffer1 + 14
@@ -418,7 +403,7 @@ ENDC
 	pop hl
 	ld de, wStringBuffer1
 	jp PlaceString
-	
+
 .ThreeDashes
 	db "---@"
 	
