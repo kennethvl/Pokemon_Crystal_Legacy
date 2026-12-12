@@ -125,6 +125,59 @@ _CheckItem::
 .nope
 	jp CheckTheItem
 
+CountItemInBag::
+; Return in a how many of wCurItem the bag holds (all stacks, max 255).
+	call CheckItemPocket
+	ld a, [wItemAttributeValue]
+	cp KEY_ITEM
+	jr z, .key_item
+	cp TM_HM
+	jr z, .tm_hm
+	ld hl, wNumBalls
+	cp BALL
+	jr z, .count
+	ld hl, wNumItems
+.count
+	ld a, [wCurItem]
+	ld c, a
+	ld b, 0
+.loop
+	inc hl
+	ld a, [hli]
+	cp -1
+	jr z, .done
+	cp c
+	jr nz, .loop
+	ld a, [hl]
+	add b
+	jr nc, .no_cap
+	ld a, $ff
+.no_cap
+	ld b, a
+	jr .loop
+
+.done
+	ld a, b
+	ret
+
+.key_item
+	call CheckKeyItems
+	ld a, 0
+	ret nc
+	inc a
+	ret
+
+.tm_hm
+	ld a, [wCurItem]
+	ld c, a
+	call GetTMHMNumber
+	dec c
+	ld b, 0
+	ld hl, wTMsHMs
+	add hl, bc
+	ld a, [hl]
+	ret
+
 DoesHLEqualNumItems:
 	ld a, l
 	cp LOW(wNumItems)

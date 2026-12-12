@@ -592,7 +592,7 @@ MenuHeader_Buy:
 	dbw 0, wCurMartCount
 	dba PlaceMartItemName
 	dba .PrintBCDPrices
-	dba UpdateItemDescription
+	dba MartUpdateItemDescription
 
 .PrintBCDPrices:
 ; The Bargain Shop and Rooftop Sale have their own prices, stored in
@@ -673,6 +673,34 @@ PlaceMartItemName:
 	call GetItemName
 	pop hl
 	jp PlaceString
+
+MartUpdateItemDescription:
+; Item description, plus how many of the item the bag holds (top left).
+	farcall UpdateItemDescription
+	hlcoord 0, 0
+	lb bc, 1, 9
+	call Textbox
+	hlcoord 1, 1
+	ld de, .InBagString
+	call PlaceString
+	ld a, [wMenuSelection]
+	cp -1 ; CANCEL
+	ret z
+	ld a, [wCurItem]
+	push af
+	ld a, [wMenuSelection]
+	ld [wCurItem], a
+	farcall CountItemInBag
+	ld [wTextDecimalByte], a
+	pop af
+	ld [wCurItem], a
+	hlcoord 7, 1
+	ld de, wTextDecimalByte
+	lb bc, 1, 3
+	jp PrintNum
+
+.InBagString:
+	db "IN BAG@"
 
 HerbShopLadyIntroText:
 	text_far _HerbShopLadyIntroText
