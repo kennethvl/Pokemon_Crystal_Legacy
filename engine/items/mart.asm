@@ -590,7 +590,7 @@ MenuHeader_Buy:
 	db 4, 8 ; rows, columns
 	db SCROLLINGMENU_ITEMS_NORMAL ; item format
 	dbw 0, wCurMartCount
-	dba PlaceMenuItemName
+	dba PlaceMartItemName
 	dba .PrintBCDPrices
 	dba UpdateItemDescription
 
@@ -635,6 +635,44 @@ MenuHeader_Buy:
 	ld c, PRINTNUM_LEADINGZEROS | PRINTNUM_MONEY | 3
 	call PrintBCDNumber
 	ret
+
+PlaceMartItemName:
+; TMs and HMs show their move name, with the TM/HM number below it
+; (left of the price).
+	ld a, [wMenuSelection]
+	cp TM01
+	jr c, .item_name
+	cp HM01 + NUM_HMS
+	jr nc, .item_name
+	push de
+	ld a, [wCurItem]
+	push af
+	ld a, [wMenuSelection]
+	ld [wCurItem], a
+	farcall GetTMHMItemMove
+	ld a, [wTempTMHM]
+	ld [wNamedObjectIndex], a
+	call GetMoveName
+	pop af
+	ld [wCurItem], a
+	pop hl
+	push hl
+	call PlaceString
+	ld a, [wMenuSelection]
+	ld [wNamedObjectIndex], a
+	call GetItemName
+	pop hl
+	ld bc, SCREEN_WIDTH
+	add hl, bc
+	jp PlaceString
+
+.item_name
+	push de
+	ld a, [wMenuSelection]
+	ld [wNamedObjectIndex], a
+	call GetItemName
+	pop hl
+	jp PlaceString
 
 HerbShopLadyIntroText:
 	text_far _HerbShopLadyIntroText
