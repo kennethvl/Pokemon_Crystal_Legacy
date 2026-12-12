@@ -1185,9 +1185,14 @@ PlaceMoveData:
 	hlcoord 0, 11
 	ld de, String_MoveType_Bottom
 	call PlaceString
-	hlcoord 12, 12
-	ld de, String_MoveAtk
+	hlcoord 11, 12
+	ld de, String_MovePower
 	call PlaceString
+	hlcoord 11, 13
+	ld de, String_MoveAccuracy
+	call PlaceString
+	hlcoord 18, 13
+	ld [hl], "%"
 	ld a, [wCurSpecies]
 	ld b, a
 	hlcoord 2, 12
@@ -1199,18 +1204,51 @@ PlaceMoveData:
 	call AddNTimes
 	ld a, BANK(Moves)
 	call GetFarByte
-	hlcoord 16, 12
-	cp 2
+	hlcoord 15, 12
+	cp 2 ; 0 = status move, 1 = fixed or variable damage
 	jr c, .no_power
 	ld [wTextDecimalByte], a
 	ld de, wTextDecimalByte
 	lb bc, 1, 3
 	call PrintNum
-	jr .description
+	jr .accuracy
 
 .no_power
 	ld de, String_MoveNoPower
 	call PlaceString
+
+.accuracy
+; accuracy is stored out of 255: percent = ceil(acc * 100 / 255)
+	ld a, [wCurSpecies]
+	dec a
+	ld hl, Moves + MOVE_ACC
+	ld bc, MOVE_LENGTH
+	call AddNTimes
+	ld a, BANK(Moves)
+	call GetFarByte
+	ldh [hMultiplicand + 2], a
+	xor a
+	ldh [hMultiplicand + 0], a
+	ldh [hMultiplicand + 1], a
+	ld a, 100
+	ldh [hMultiplier], a
+	call Multiply
+	ldh a, [hProduct + 3]
+	add 254
+	ldh [hProduct + 3], a
+	ldh a, [hProduct + 2]
+	adc 0
+	ldh [hProduct + 2], a
+	ld a, 255
+	ldh [hDivisor], a
+	ld b, 4
+	call Divide
+	ldh a, [hQuotient + 3]
+	ld [wTextDecimalByte], a
+	hlcoord 15, 13
+	ld de, wTextDecimalByte
+	lb bc, 1, 3
+	call PrintNum
 
 .description
 	hlcoord 1, 14
@@ -1223,8 +1261,10 @@ String_MoveType_Top:
 	db "┌─────┐@"
 String_MoveType_Bottom:
 	db "│TYPE/└@"
-String_MoveAtk:
-	db "ATK/@"
+String_MovePower:
+	db "PWR/@"
+String_MoveAccuracy:
+	db "ACC/@"
 String_MoveNoPower:
 	db "---@"
 
