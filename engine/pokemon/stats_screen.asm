@@ -1158,34 +1158,15 @@ StatsScreen_HiddenPow_BP:
 	ld a, [wTempMonDVs + 1]
 	and %0011
 	add b
-; Divide by 2 and add 30 + 1
+; Divide by 2 and add 60 + 1 (61-100)
 	srl a
-	add 30
+	add 60
 	inc a
 	ret
 StatsScreen_Print_HiddenPow_Info:
-; print Type first
-	ld a, [wTempMonDVs]
-	and %0011
-	ld b, a
-	; + (Atk & 3) << 2
-	ld a, [wTempMonDVs]
-	and %0011 << 4
-	swap a
-	add a
-	add a
-	or b
-; Skip Normal
-	inc a
-; Skip Bird
-	cp BIRD
-	jr c, .done
-	inc a
-; Skip unused types
-	cp UNUSED_TYPES
-	jr c, .done
-	add UNUSED_TYPES_END - UNUSED_TYPES
-.done
+; print Type first: always Normal, since in battle Hidden Power takes
+; a type that is super effective against the target
+	ld a, NORMAL
 	add a
 	ld e, a
 	ld d, 0
@@ -1203,33 +1184,32 @@ StatsScreen_Print_HiddenPow_Info:
 	call PlaceString_UnownFont
 
 	call StatsScreen_HiddenPow_BP
-	ld de, .hp_70_text
+	cp 100
+	jr c, .not100
+	ld de, .hp_100_text
+	sub 100
+	jr .print1
+.not100
+	cp 90
+	jr c, .not90
+	ld de, .hp_90_text
+	sub 90
+	jr .print1
+.not90
+	cp 80
+	jr c, .not80
+	ld de, .hp_80_text
+	sub 80
+	jr .print1
+.not80
 	cp 70
 	jr c, .not70
 	ld de, .hp_70_text
 	sub 70
 	jr .print1
 .not70
-	cp 60
-	jr c, .not60
 	ld de, .hp_60_text
 	sub 60
-	jr .print1
-.not60
-	cp 50
-	jr c, .not50
-	ld de, .hp_50_text
-	sub 50
-	jr .print1
-.not50
-	cp 40
-	jr c, .not40
-	ld de, .hp_40_text
-	sub 40
-	jr .print1
-.not40
-	ld de, .hp_30_text
-	sub 30
 .print1
 	hlcoord 2, 17
 	push af
@@ -1285,16 +1265,16 @@ StatsScreen_Print_HiddenPow_Info:
 	ret
 .hidden_pow_text:
 	db "HIDDEN POWER@"
+.hp_100_text:
+	db "ONE HUNDRED@"
+.hp_90_text:
+	db "NINETY@"
+.hp_80_text:
+	db "EIGHTY@"
 .hp_70_text:
 	db "SEVENTY@"
 .hp_60_text:
 	db "SIXTY@"
-.hp_50_text:
-	db "FIFTY@"
-.hp_40_text:
-	db "FORTY@"
-.hp_30_text:
-	db "THIRTY@"
 .hp_1_text:
 	db "-ONE@"
 .hp_2_text:

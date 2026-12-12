@@ -1,5 +1,6 @@
 HiddenPowerDamage:
-; Override Hidden Power's type and power based on the user's DVs.
+; Override Hidden Power's power based on the user's DVs (61-100),
+; and its type with one that is super effective against the target.
 
 	ld hl, wBattleMonDVs
 	ldh a, [hBattleTurn]
@@ -54,9 +55,9 @@ HiddenPowerDamage:
 	and %0011
 	add b
 
-; Divide by 2 and add 30 + 1
+; Divide by 2 and add 60 + 1 (61-100)
 	srl a
-	add 30
+	add 60
 	inc a
 
 	ld d, a
@@ -91,6 +92,17 @@ HiddenPowerDamage:
 
 .done
 
+; Use a random type that is super effective against the target instead.
+; Keep the DV type only if no type is super effective.
+	ld e, a
+	push de
+	call HiddenPower_PickSuperEffectiveType
+	pop de
+	and a
+	jr nz, .got_type
+	ld a, e
+.got_type
+
 ; Overwrite the current move type.
 	push af
 	ld a, BATTLE_VARS_MOVE_TYPE
@@ -106,3 +118,123 @@ HiddenPowerDamage:
 	pop af
 	ld d, a
 	ret
+
+HiddenPower_PickSuperEffectiveType:
+; Return in a a random type that is super effective against the target,
+; or 0 if there is none. Clobbers bc, de, hl.
+	ld hl, wEnemyMonType1
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .got_types
+	ld hl, wBattleMonType1
+.got_types
+	ld a, [hli]
+	ld b, a
+	ld c, [hl]
+
+; Count the super-effective types.
+	ld e, 0
+	ld hl, .AttackTypes
+.count
+	ld a, [hli]
+	cp -1
+	jr z, .counted
+	call .IsSuperEffective
+	jr nc, .count
+	inc e
+	jr .count
+
+.counted
+	ld a, e
+	and a
+	ret z
+
+; Pick one of them at random.
+	call BattleRandom
+.mod
+	cp e
+	jr c, .got_index
+	sub e
+	jr .mod
+
+.got_index
+	ld e, a
+	ld hl, .AttackTypes
+.pick
+	ld a, [hli]
+	call .IsSuperEffective
+	jr nc, .pick
+	ld a, e
+	and a
+	jr z, .picked
+	dec e
+	jr .pick
+
+.picked
+	ld a, d
+	ret
+
+.IsSuperEffective:
+; Return carry if attacking type a is super effective against
+; defender types b and c. Returns the attacking type in d.
+	ld d, a
+	push hl
+	push de
+	ld e, $80 ; net count of super-effective (+1) and resisted (-1) matchups
+	ld hl, TypeMatchups
+.loop
+	ld a, BANK(TypeMatchups)
+	call GetFarByte
+	inc hl
+	cp -1
+	jr z, .end
+	cp -2 ; Foresight separator
+	jr z, .loop
+	cp d
+	jr nz, .skip
+	ld a, BANK(TypeMatchups)
+	call GetFarByte
+	cp b
+	jr z, .match
+	cp c
+	jr nz, .skip
+.match
+	inc hl
+	ld a, BANK(TypeMatchups)
+	call GetFarByte
+	inc hl
+	and a ; NO_EFFECT
+	jr z, .immune
+	cp SUPER_EFFECTIVE
+	jr nz, .not_super
+	inc e
+	jr .loop
+
+.not_super
+	cp NOT_VERY_EFFECTIVE
+	jr nz, .loop
+	dec e
+	jr .loop
+
+.skip
+	inc hl
+	inc hl
+	jr .loop
+
+.end
+	ld a, $80
+	cp e
+	pop de
+	pop hl
+	ret
+
+.immune
+	pop de
+	pop hl
+	and a
+	ret
+
+.AttackTypes:
+	db FIGHTING, FLYING, POISON, GROUND, ROCK, BUG, GHOST, STEEL
+	db FIRE, WATER, GRASS, ELECTRIC, PSYCHIC_TYPE, ICE, DRAGON, DARK
+	db -1
