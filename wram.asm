@@ -1855,8 +1855,10 @@ wBugContestWinnerName:: ds NAME_LENGTH
 
 SECTION UNION "Miscellaneous WRAM 1", WRAMX
 
-; mart item prices (3-byte BCD each)
-wMartItem1BCD:: ds 3 * MAX_MART_ITEMS
+; Bargain Shop / Rooftop Sale item prices (3-byte BCD each). Must stay
+; within 60 bytes: the overworld data union below starts at +60, and the
+; mart's own variables (wMartType...) live there.
+wMartItem1BCD:: ds 3 * 10
 
 
 SECTION UNION "Miscellaneous WRAM 1", WRAMX

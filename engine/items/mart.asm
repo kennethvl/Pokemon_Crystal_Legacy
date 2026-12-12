@@ -229,19 +229,8 @@ FarReadMart:
 	inc de
 	cp -1
 	jr nz, .CopyMart
-	ld hl, wMartItem1BCD
-	ld de, wCurMartItems
-.ReadMartItem:
-	ld a, [de]
-	inc de
-	cp -1
-	jr z, .done
-	push de
-	call GetMartItemPrice
-	pop de
-	jr .ReadMartItem
-
-.done
+; Prices are looked up as each line is drawn (MenuHeader_Buy.PrintBCDPrices):
+; marts can hold more items than wMartItem1BCD has room for.
 	ret
 
 GetMartItemPrice:
@@ -606,6 +595,29 @@ MenuHeader_Buy:
 	dba UpdateItemDescription
 
 .PrintBCDPrices:
+; The Bargain Shop and Rooftop Sale have their own prices, stored in
+; wMartItem1BCD by ReadMart; other marts use the item's normal price.
+	ld a, [wMartType]
+	cp MARTTYPE_BARGAIN
+	jr z, .stored_price
+	cp MARTTYPE_ROOFTOP
+	jr z, .stored_price
+	ld a, [wMenuSelection]
+	cp -1 ; CANCEL
+	ret z
+	push de
+	ld a, [wCurItem]
+	push af
+	ld a, [wMenuSelection]
+	ld hl, wStringBuffer3
+	call GetMartItemPrice
+	pop af
+	ld [wCurItem], a
+	pop hl
+	ld de, wStringBuffer3
+	jr .print_price
+
+.stored_price
 	ld a, [wScrollingMenuCursorPosition]
 	ld c, a
 	ld b, 0
@@ -617,6 +629,7 @@ MenuHeader_Buy:
 	ld d, h
 	ld e, l
 	pop hl
+.print_price
 	ld bc, SCREEN_WIDTH
 	add hl, bc
 	ld c, PRINTNUM_LEADINGZEROS | PRINTNUM_MONEY | 3
