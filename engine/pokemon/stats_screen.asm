@@ -1,3 +1,6 @@
+; wStatsScreenFlags bit 3: the stats page shows Stat Exp instead of stats
+STATS_SCREEN_STAT_EXP_F EQU 3
+
 	const_def
 	const PINK_PAGE   ; 0
 	const GREEN_PAGE  ; 1
@@ -221,7 +224,7 @@ MonStatsJoypad:
 	ret
 
 .next
-	and D_DOWN | D_UP | D_LEFT | D_RIGHT | A_BUTTON | B_BUTTON
+	and D_DOWN | D_UP | D_LEFT | D_RIGHT | A_BUTTON | B_BUTTON | SELECT
 	jp StatsScreen_JoypadAction
 
 StatsScreenWaitCry:
@@ -294,6 +297,8 @@ StatsScreen_JoypadAction:
 	pop af
 	bit B_BUTTON_F, a
 	jp nz, .b_button
+	bit SELECT_F, a
+	jr nz, .select
 	bit D_LEFT_F, a
 	jr nz, .d_left
 	bit D_RIGHT_F, a
@@ -367,6 +372,19 @@ StatsScreen_JoypadAction:
 
 .done
 	ret
+
+.select
+; on the stats page, toggle between the stats and their Stat Exp
+	ld a, c
+	cp BLUE_PAGE
+	ret nz
+	ld a, [wStatsScreenFlags]
+	xor 1 << STATS_SCREEN_STAT_EXP_F
+	ld [wStatsScreenFlags], a
+	ld de, SFX_READ_TEXT_2
+	call PlaySFX
+	ld h, 4
+	jp StatsScreen_SetJumptableIndex
 
 .set_page
 	ld a, [wStatsScreenFlags]
@@ -751,6 +769,9 @@ LoadBluePage:
 	add hl, de
 	dec b
 	jr nz, .vertical_divider
+	ld a, [wStatsScreenFlags]
+	bit STATS_SCREEN_STAT_EXP_F, a
+	jr nz, StatsScreen_PrintStatExp
 	hlcoord 11, 8
 	ld bc, 6
 	predef PrintTempMonStats
@@ -796,6 +817,38 @@ LoadBluePage:
 
 IDNoString:
 	db "<ID>№.@"
+
+StatsScreen_PrintStatExp:
+; SELECT on the stats page: each stat's Stat Exp (0-65535) instead
+	ld de, .StatExpNames
+	hlcoord 11, 8
+	call PlaceString
+	ld de, wTempMonStatExp
+	hlcoord 15, 9
+	ld a, NUM_EXP_STATS
+.loop
+	push af
+	push de
+	push hl
+	lb bc, 2, 5
+	call PrintNum
+	pop hl
+	pop de
+	inc de
+	inc de
+	ld bc, SCREEN_WIDTH * 2
+	add hl, bc
+	pop af
+	dec a
+	jr nz, .loop
+	ret
+
+.StatExpNames:
+	db   "HP EXP"
+	next "ATK EXP"
+	next "DEF EXP"
+	next "SPD EXP"
+	next "SPC EXP@"
 
 OTString:
 	db "OT/@"
