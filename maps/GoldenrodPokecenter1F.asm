@@ -752,7 +752,7 @@ GoldenrodPokecomCenterNewsMachineNotYetText: ; unreferenced
 	done
 
 GoldenrodPokecenter1FPokefanFDoYouHaveEonMailText:
-	text "Oh my, your pack"
+	text "Oh my, your BAG"
 	line "looks so heavy!"
 
 	para "Oh! Do you happen"

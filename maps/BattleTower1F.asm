@@ -555,7 +555,7 @@ Text_PlayerGotDeco:
 	done
 
 Text_YourPackIsStuffedFull:
-	text "Oops, your PACK is"
+	text "Oops, your BAG is"
 	line "stuffed full."
 
 	para "Please make room"
