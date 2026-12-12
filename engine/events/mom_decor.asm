@@ -76,12 +76,11 @@ MomDecor_Order:
 	ret c
 	ld de, wMoney
 	ld bc, hMoneyTemp
-	ld a, 3
-	call CompareMoney
+	farcall CompareMoney ; bank 5
 	jr c, .no_money
 	ld de, wMoney
 	ld bc, hMoneyTemp
-	call TakeMoney
+	farcall TakeMoney
 	ld a, [wMomDecorPick]
 	ld b, SET_FLAG
 	call DecorationFlagAction
