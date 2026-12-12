@@ -5,7 +5,6 @@
 ; - MOVES:    relearn level-up moves, the base form's Egg moves and tutor moves
 ; - DAY/TIME: set the day of the week, hour and minute
 ; - TRAIN:    battle Mom's six Splash-only Blissey, at your party's top level
-; - DECOR:    ask Mom to order any decoration you don't have yet
 
 ; Box layout (same for the active box sBox and the stored boxes)
 MOMBOX_SPECIES EQU 1
@@ -58,7 +57,6 @@ PokecenterMomScript::
 	ifequal 4, .Moves
 	ifequal 5, .Day
 	ifequal 6, .Spar
-	ifequal 7, .Decor
 	writetext PokecenterMomByeText
 	waitbutton
 	closetext
@@ -82,12 +80,6 @@ PokecenterMomScript::
 
 .Day:
 	special MomChangeDayTime
-	sjump .Menu
-
-.Decor:
-	writetext PokecenterMomDecorText
-	promptbutton
-	special MomDecorOrder
 	sjump .Menu
 
 .Spar:
@@ -126,8 +118,8 @@ PokecenterMomScript::
 	db "MOVES@"
 	db "DAY/TIME@"
 	db "TRAIN@"
-	db "DECOR@"
 	db "CANCEL@"
+	db "@" ; 4x2 menu needs 8 entries; picking this blank one also cancels
 
 PokecenterMomGreetingText:
 	text "<PLAYER>! Did I"
@@ -168,12 +160,6 @@ PokecenterMomGreetingRedText:
 PokecenterMomWhatText:
 	text "What can I do for"
 	line "your #MON?"
-	done
-
-PokecenterMomDecorText:
-	text "I can order any"
-	line "decoration for"
-	cont "your room, dear!"
 	done
 
 PokecenterMomSparText:

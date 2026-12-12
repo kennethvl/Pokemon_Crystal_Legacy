@@ -372,7 +372,7 @@ _MomItsInPCText::
 _MomFoundADollText::
 	text "While shopping"
 	line "today, I saw this"
-	cont "adorable doll, so"
+	cont "for your room, so"
 	prompt
 
 _MomItsInYourRoomText::

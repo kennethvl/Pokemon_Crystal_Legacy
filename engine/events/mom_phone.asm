@@ -56,9 +56,29 @@ MomTriesToBuySomething::
 	ret
 
 CheckBalance_MomItem2:
+; Skip decorations the player already owns (e.g. from Mystery Gift
+; or the Battle Tower), so Mom never buys a duplicate.
+.skip_owned
 	ld a, [wWhichMomItem]
 	cp NUM_MOM_ITEMS_2
 	jr nc, .nope
+	call GetItemFromMom
+	ld de, 6 ; item type
+	add hl, de
+	ld a, [hli]
+	cp MOM_DOLL
+	jr nz, .not_owned
+	ld c, [hl]
+	ld b, CHECK_FLAG
+	farcall DecorationFlagAction_c
+	ld a, c
+	and a
+	jr z, .not_owned
+	ld hl, wWhichMomItem
+	inc [hl]
+	jr .skip_owned
+
+.not_owned
 	call GetItemFromMom
 	ld a, [hli]
 	ldh [hMoneyTemp], a
