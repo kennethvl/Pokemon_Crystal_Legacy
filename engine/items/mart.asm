@@ -690,8 +690,7 @@ MartUpdateItemDescription:
 	push af
 	ld a, [wMenuSelection]
 	ld [wCurItem], a
-	farcall CountItemInBag
-	ld [wTextDecimalByte], a
+	farcall CountItemInBag ; result in wTextDecimalByte
 	pop af
 	ld [wCurItem], a
 	hlcoord 7, 1

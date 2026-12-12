@@ -126,7 +126,13 @@ _CheckItem::
 	jp CheckTheItem
 
 CountItemInBag::
-; Return in a how many of wCurItem the bag holds (all stacks, max 255).
+; Store in wTextDecimalByte how many of wCurItem the bag holds
+; (all stacks, max 255). Memory, not a: farcall doesn't preserve a.
+	call .Count
+	ld [wTextDecimalByte], a
+	ret
+
+.Count:
 	call CheckItemPocket
 	ld a, [wItemAttributeValue]
 	cp KEY_ITEM
