@@ -1191,8 +1191,6 @@ PlaceMoveData:
 	hlcoord 11, 13
 	ld de, String_MoveAccuracy
 	call PlaceString
-	hlcoord 18, 13
-	ld [hl], "%"
 	ld a, [wCurSpecies]
 	ld b, a
 	hlcoord 2, 12
