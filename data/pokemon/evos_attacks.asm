@@ -763,7 +763,7 @@ MeowthEvosAttacks:
 	db 1, GROWL
 	db 1, BITE
 	db 20, PAY_DAY
-	db 28, FAINT_ATTACK
+	db 28, FEINT_ATTACK
 	db 33, SLASH
 	db 38, SCREECH
 	db 41, FURY_SWIPES
@@ -777,7 +777,7 @@ PersianEvosAttacks:
 	db 1, BITE
 	db 11, BITE
 	db 20, PAY_DAY
-	db 28, FAINT_ATTACK
+	db 28, FEINT_ATTACK
 	db 33, SLASH
 	db 38, SCREECH
 	db 41, FURY_SWIPES
@@ -2766,7 +2766,7 @@ SudowoodoEvosAttacks:
 	db 19, LOW_KICK
 	db 28, ROCK_SLIDE
 	db 31, COUNTER
-	db 36, FAINT_ATTACK
+	db 36, FEINT_ATTACK
 	db 46, THRASH
 	db 0 ; no more level-up moves
 
@@ -2957,7 +2957,7 @@ UmbreonEvosAttacks:
 	db 20, PURSUIT
 	db 23, QUICK_ATTACK
 	db 26, CONFUSE_RAY
-	db 30, FAINT_ATTACK
+	db 30, FEINT_ATTACK
 	db 36, CURSE
 	db 42, MEAN_LOOK
 	db 47, MOONLIGHT
@@ -2971,7 +2971,7 @@ MurkrowEvosAttacks:
 	db 16, HAZE
 	db 22, WING_ATTACK
 	db 26, NIGHT_SHADE
-	db 31, FAINT_ATTACK
+	db 31, FEINT_ATTACK
 	db 36, DRILL_PECK
 	db 41, MEAN_LOOK
 	db 0 ; no more level-up moves
@@ -3091,7 +3091,7 @@ GligarEvosAttacks:
 	db 16, MUD_SLAP
 	db 20, QUICK_ATTACK
 	db 24, WING_ATTACK
-	db 28, FAINT_ATTACK
+	db 28, FEINT_ATTACK
 	db 36, SLASH
 	db 38, EARTHQUAKE
 	db 44, SCREECH
@@ -3217,7 +3217,7 @@ SneaselEvosAttacks:
 	db 13, FURY_SWIPES
 	db 17, SCREECH
 	db 20, ICY_WIND
-	db 25, FAINT_ATTACK
+	db 25, FEINT_ATTACK
 	db 33, ICE_PUNCH
 	db 38, METAL_CLAW
 	db 41, AGILITY
@@ -3233,7 +3233,7 @@ TeddiursaEvosAttacks:
 	db 1, LEER
 	db 8, LICK
 	db 15, FURY_SWIPES
-	db 22, FAINT_ATTACK
+	db 22, FEINT_ATTACK
 	db 29, REST
 	db 34, SNORE
 	db 39, SLASH
@@ -3247,7 +3247,7 @@ UrsaringEvosAttacks:
 	db 1, LEER
 	db 1, LICK
 	db 1, FURY_SWIPES
-	db 22, FAINT_ATTACK
+	db 22, FEINT_ATTACK
 	db 29, REST
 	db 34, SNORE
 	db 39, SLASH
@@ -3400,7 +3400,7 @@ SkarmoryEvosAttacks:
 	db 12, BITE
 	db 17, SMOG
 	db 22, FLAME_WHEEL
-	db 30, FAINT_ATTACK
+	db 30, FEINT_ATTACK
 	db 39, FLAMETHROWER
 	db 48, CRUNCH
 	db 0 ; no more level-up moves
@@ -3413,7 +3413,7 @@ HoundoomEvosAttacks:
 	db 1, BITE
 	db 17, SMOG
 	db 22, FLAME_WHEEL
-	db 30, FAINT_ATTACK
+	db 30, FEINT_ATTACK
 	db 39, FLAMETHROWER
 	db 48, CRUNCH
 	db 0 ; no more level-up moves
