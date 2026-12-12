@@ -2585,14 +2585,8 @@ PlayerAttackDamage:
 	ld d, a
 	ret z
 
-	ld a, [hl]
-	cp GHOST
-	jr z, .special
-	cp DARK
-	jr z, .physical
-	cp SPECIAL
-	jr nc, .special
-.physical
+	call IsSpecialMove
+	jr c, .special
 
 ; physical
 	ld hl, wEnemyMonDefense
@@ -2718,37 +2712,25 @@ CheckDamageStatsCritical:
 
 	push hl
 	push bc
-	ldh a, [hBattleTurn]
+	call IsSpecialMove
+	ldh a, [hBattleTurn] ; doesn't touch flags
+	jr c, .special
 	and a
-	jr nz, .enemy
-	ld a, [wPlayerMoveStructType]
-	cp GHOST
-	jr z, .special
-	cp DARK
-	jr z, .physical
-	cp SPECIAL
-	jr nc, .special
-	jr .physical
-; special
-.special
-	ld a, [wPlayerSAtkLevel]
-	ld b, a
-	ld a, [wEnemySDefLevel]
-	jr .end
+	jr nz, .physical2
 ; physical
-.physical
 	ld a, [wPlayerAtkLevel]
 	ld b, a
 	ld a, [wEnemyDefLevel]
 	jr .end
 
-.enemy
-	ld a, [wEnemyMoveStructType]
-	cp GHOST
-	jr z, .special2
-	cp DARK
-	jr nc, .special2
-	jr .physical2
+.special
+	and a
+	jr nz, .special2
+	ld a, [wPlayerSAtkLevel]
+	ld b, a
+	ld a, [wEnemySDefLevel]
+	jr .end
+
 ; special
 .special2
 	ld a, [wEnemySAtkLevel]
@@ -2764,6 +2746,67 @@ CheckDamageStatsCritical:
 	cp b
 	pop bc
 	pop hl
+	ret
+
+IsSpecialMove:
+; Return carry if the attacker's current move uses SpAtk/SpDef.
+; Return and Hidden Power use whichever of the user's Attack or SpAtk
+; is higher (ties use Attack). Otherwise the move's type decides:
+; Ghost is special, Dark is physical.
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_RETURN
+	jr z, .higher_stat
+	cp EFFECT_HIDDEN_POWER
+	jr z, .higher_stat
+	ld a, BATTLE_VARS_MOVE_TYPE
+	call GetBattleVar
+	cp GHOST
+	jr z, .special
+	cp DARK
+	jr z, .physical
+	cp SPECIAL
+	ccf
+	ret
+
+.special
+	scf
+	ret
+
+.physical
+	and a
+	ret
+
+.higher_stat
+	push hl
+	push bc
+	ld hl, wPlayerAttack
+	ld bc, wPlayerSpAtk
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .compare
+	ld hl, wEnemyAttack
+	ld bc, wEnemySpAtk
+.compare
+; carry if SpAtk > Attack (big-endian)
+	ld a, [bc]
+	cp [hl]
+	jr nz, .decided
+	inc bc
+	inc hl
+	ld a, [bc]
+	cp [hl]
+	jr z, .tie
+.decided
+	ccf
+	pop bc
+	pop hl
+	ret
+
+.tie
+	pop bc
+	pop hl
+	and a
 	ret
 
 ThickClubBoost:
@@ -2856,14 +2899,8 @@ EnemyAttackDamage:
 	and a
 	ret z
 
-	ld a, [hl]
-	cp GHOST
-	jr z, .special
-	cp DARK
-	jr z, .physical
-	cp SPECIAL
-	jr nc, .special
-.physical
+	call IsSpecialMove
+	jr c, .special
 
 ; physical
 	ld hl, wBattleMonDefense

@@ -12,10 +12,11 @@ BattleCommand_HappinessPower:
 	ldh [hMultiplicand + 1], a
 	ld a, [hl]
 	ldh [hMultiplicand + 2], a
-	ld a, 10
+; power = happiness * 120 / 255 (max 120)
+	ld a, 120
 	ldh [hMultiplier], a
 	call Multiply
-	ld a, 25
+	ld a, 255
 	ldh [hDivisor], a
 	ld b, 4
 	call Divide
